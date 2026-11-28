@@ -60,9 +60,9 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 
 ---
 
-## Phase 1 Current Status
+## Phase Status
 
-Phase 1 establishes the foundational architecture and skeleton:
+### Phase 1: Project Skeleton & Foundation (Completed)
 - [x] Initialized Git repository and set up `.gitignore`
 - [x] Environment configuration loader (`.env.example` and native `Env.php`)
 - [x] MariaDB schema (`database/schema.sql`) and demo seed (`database/seed.sql`)
@@ -70,7 +70,18 @@ Phase 1 establishes the foundational architecture and skeleton:
 - [x] Front controller (`public/index.php`) and Apache rewrite rules (`.htaccess`)
 - [x] System Health check route (`/health`) and JSON Diagnostics API (`/api/health`)
 - [x] Automated Phase 1 verification test suite (`tests/test_phase1.php`)
-- [x] Comprehensive documentation (`README.md`, `ASSUMPTIONS.md`, `ARCHITECTURE.md`, `TESTING.md`, `AI_LOG.md`)
+
+### Phase 2: Authentication, Security Middleware & Role Layouts (Completed)
+- [x] Customer registration with server-side validation & duplicate email prevention
+- [x] Customer & Admin unified login with BCRYPT `password_verify()`
+- [x] Session regeneration (`session_regenerate_id(true)`) on successful authentication
+- [x] CSRF protection via cryptographically secure tokens (`CsrfMiddleware`)
+- [x] Rate limiting defense against login brute-force attacks (`RateLimiterService`)
+- [x] Role-Based Access Control (`AuthMiddleware::customer()` and `AuthMiddleware::admin()`)
+- [x] Guest middleware (`GuestMiddleware`) redirecting logged-in users away from auth forms
+- [x] Customer portal layout with live points pill (`views/layouts/customer.php`)
+- [x] Factory administrator console layout with navigation sidebar (`views/layouts/admin.php`)
+- [x] Automated Phase 2 verification test suite with 27 assertions (`tests/test_phase2.php`)
 
 ---
 
@@ -168,12 +179,22 @@ For automated monitoring or CLI checks, access:
 http://localhost/rewardbox-loyalty-system/public/api/health
 ```
 
-### 4. Running the Built-in Automated Test Script
+### 4. Running the Built-in Automated Test Scripts
 From your terminal in the project directory, run:
 ```bash
+# Phase 1: Environment, router, view escaping, and database connectivity checks
 php tests/test_phase1.php
+
+# Phase 2: Authentication, BCRYPT hashing, CSRF tokens, rate limiter, and role guards
+php tests/test_phase2.php
 ```
-This tests configuration loading, router dispatching, view rendering, XSS escaping, subfolder normalization, and database connectivity.
+
+### 5. Authentication & Dashboard Navigation (Phase 2)
+Once MariaDB and Apache are active:
+- **Sign In Page:** `http://localhost/rewardbox-loyalty-system/public/login`
+- **Customer Registration:** `http://localhost/rewardbox-loyalty-system/public/register`
+- **Customer Dashboard:** `http://localhost/rewardbox-loyalty-system/public/customer/dashboard` *(Protected: requires customer login)*
+- **Admin Console:** `http://localhost/rewardbox-loyalty-system/public/admin/dashboard` *(Protected: requires admin login)*
 
 ---
 

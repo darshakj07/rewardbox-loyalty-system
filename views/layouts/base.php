@@ -45,22 +45,72 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav ms-auto align-items-center">
+                <ul class="navbar-nav me-auto align-items-center ps-lg-3">
                     <li class="nav-item">
                         <a class="nav-link <?= ($activeNav ?? '') === 'home' ? 'active fw-bold' : '' ?>" href="<?= url('/') ?>">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= ($activeNav ?? '') === 'health' ? 'active fw-bold' : '' ?>" href="<?= url('/health') ?>">System Health</a>
                     </li>
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-sm btn-outline-primary" href="<?= url('/api/health') ?>" target="_blank">
-                            <i class="bi bi-code-slash me-1"></i>Health API
-                        </a>
-                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <?php if (auth()): ?>
+                        <li class="nav-item">
+                            <span class="badge bg-primary-subtle text-primary border px-2 py-1">
+                                <i class="bi bi-person-fill me-1"></i><?= e(auth('name')) ?> (<?= e(ucfirst(auth('role'))) ?>)
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-primary" href="<?= auth('role') === ROLE_ADMIN ? url('/admin/dashboard') : url('/customer/dashboard') ?>">
+                                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form action="<?= url('/logout') ?>" method="POST" class="d-inline">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    <?php else: ?>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-primary px-3" href="<?= url('/login') ?>">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-primary px-3" href="<?= url('/register') ?>">
+                                <i class="bi bi-person-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
     </nav>
+
+    <!-- Global Flash Notification Alerts -->
+    <?php if ($successMsg = RewardBox\Core\Session::getFlash('success')): ?>
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                <div><?= e($successMsg) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($errorMsg = RewardBox\Core\Session::getFlash('error')): ?>
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                <div><?= e($errorMsg) ?></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    <?php endif; ?>
 
     <main class="py-4">
         <?= $content ?? '' ?>
@@ -74,7 +124,7 @@
                 </div>
                 <div class="col-md-6 text-md-end mt-2 mt-md-0">
                     <span class="badge bg-secondary-subtle text-secondary border">Core PHP 8.2+</span>
-                    <span class="badge bg-primary-subtle text-primary border ms-1">Phase 1 Foundation</span>
+                    <span class="badge bg-primary-subtle text-primary border ms-1">Phase 2 Authentication</span>
                 </div>
             </div>
         </div>

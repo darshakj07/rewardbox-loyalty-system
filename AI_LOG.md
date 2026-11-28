@@ -15,6 +15,8 @@ This document provides a transparent and verifiable record of meaningful AI inte
 | **05** | Phase 1 | **[AI Mistake #2] Unconditional Session Start in CLI Environment** | **Defect & Correction** | `session_start()` permission warning in CLI tests; guarded in `bootstrap.php` and hardened `Session.php`. |
 | **06** | Phase 1 | URL Subfolder Normalization for XAMPP | Framework Engineering | Built robust `normalizePath()` in `Request.php` to handle virtual subfolders cleanly. |
 | **07** | Phase 1 | **[Code Review Finding] Apache Rewrite Subfolder Loop Prevention & Lazy PDO** | **Defect & Correction** | Fixed potential internal rewrite loop in root `.htaccess` and converted PDO instantiation to lazy loading. |
+| **08** | Phase 2 | Authentication, CSRF Protection & Role Layouts | Feature Engineering | Implemented BCRYPT auth, timing-safe CSRF, role middleware, and separate layouts. |
+| **09** | Phase 2 | **[AI Mistake #3] RateLimiter ON DUPLICATE KEY Assumption** | **Defect & Correction** | Corrected invalid `ON DUPLICATE KEY UPDATE` on non-unique index to check-then-insert without schema alteration. |
 
 ---
 
@@ -97,3 +99,30 @@ This document provides a transparent and verifiable record of meaningful AI inte
   1. Updated root rewrite condition to `RewriteCond %{REQUEST_URI} !/public/ [NC]` and upgraded file denial syntax to Apache 2.4 `<IfModule mod_authz_core.c> Require all denied </IfModule>`.
   2. Converted `Database` singleton to lazy initialization so `Database::getInstance()` does not attempt socket connection until query execution.
 - **Verification:** Verified test suite passes and verified Apache URL matching patterns.
+
+---
+
+### Interaction 08: Phase 2 Scope & Role-Based Layout Architecture
+- **Context:** Implementing customer registration, unified login, rate limiting, and role-specific layouts for Phase 2.
+- **Architectural Decision:** 
+  1. Kept auth unified: a single login screen (`/login`) evaluates the user's role from the database and directs admins to `/admin/dashboard` and customers to `/customer/dashboard`.
+  2. Implemented `GuestMiddleware` to prevent logged-in users from viewing auth forms again.
+  3. Integrated flash notification banners seamlessly across `base`, `customer`, and `admin` master layouts.
+
+---
+
+### Interaction 09: [AI Mistake #3] – RateLimiter ON DUPLICATE KEY Assumption on Non-Unique Index
+- **What the AI Did:** When writing `RateLimiterService::hit()`, the AI implemented MySQL's `INSERT INTO rate_limit_logs ... ON DUPLICATE KEY UPDATE attempt_count = attempt_count + 1`, assuming `(action_key, identifier)` had a `UNIQUE` constraint in `database/schema.sql`.
+- **How the Mistake was Discovered:** During self-review of database queries against `database/schema.sql`, the AI inspected line 205:
+  ```sql
+  INDEX `idx_rate_limit_lookup` (`action_key`, `identifier`, `last_attempt_at`)
+  ```
+  The table defines a standard composite non-unique index on 3 columns, not a unique constraint on 2 columns.
+- **Root Cause Analysis:** MySQL/MariaDB only activates `ON DUPLICATE KEY UPDATE` when a duplicate entry violates a `PRIMARY KEY` or `UNIQUE` index. Without a unique constraint on `(action_key, identifier)`, the database would insert a new row for every single failed attempt rather than updating the counter, causing attempt counts to remain at 1 and rendering brute-force threshold detection ineffective.
+- **Constraint Considered:** User strictly mandated: *"Do not alter the existing schema unless absolutely necessary. If a schema change is necessary, explain the reason and wait for my approval before applying it."*
+- **How it was Corrected:**
+  1. Refactored `RateLimiterService::hit()` to execute a clean `SELECT id, attempt_count FROM rate_limit_logs WHERE action_key = :action AND identifier = :identifier LIMIT 1`.
+  2. If an existing record is returned, it executes `UPDATE rate_limit_logs SET attempt_count = attempt_count + 1, last_attempt_at = :now WHERE id = :id`.
+  3. If no record is returned, it executes `INSERT INTO rate_limit_logs (action_key, identifier, attempt_count, first_attempt_at, last_attempt_at) VALUES (...)`.
+  4. This resolved the defect completely and preserved 100% schema compatibility without requiring any table alterations.
+- **Verification:** Unit and integration checks in `tests/test_phase2.php` verified rate limit increments and threshold blocking.

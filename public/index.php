@@ -7,25 +7,32 @@ declare(strict_types=1);
  * Front Controller (Single Entry Point)
  */
 
-// 1. Bootstrap the application (Autoloader, Constants, Env, Session)
+// 1. Bootstrap the application (Autoloader, Constants, Helpers, Env, Session)
 require_once __DIR__ . '/../src/bootstrap.php';
 
+use RewardBox\Controllers\Admin\DashboardController as AdminDashboardController;
+use RewardBox\Controllers\AuthController;
+use RewardBox\Controllers\Customer\DashboardController as CustomerDashboardController;
 use RewardBox\Core\Config;
 use RewardBox\Core\Database;
 use RewardBox\Core\Request;
 use RewardBox\Core\Response;
 use RewardBox\Core\Router;
 use RewardBox\Core\View;
+use RewardBox\Middleware\AuthMiddleware;
+use RewardBox\Middleware\CsrfMiddleware;
+use RewardBox\Middleware\GuestMiddleware;
 
 // 2. Instantiate Request and Router
 $request = new Request();
 $router  = new Router();
 
-// 3. Register Phase 1 Routes
+// =====================================================================
+// 3. Register Application Routes
+// =====================================================================
 
 /**
- * Route: GET /
- * Purpose: Application Home & Phase 1 status overview
+ * Public Informational Routes
  */
 $router->get('/', function (Request $req) {
     $html = View::render('home/index', [
@@ -36,10 +43,6 @@ $router->get('/', function (Request $req) {
     return Response::html($html);
 });
 
-/**
- * Route: GET /health
- * Purpose: Human-readable system health & database diagnostics page
- */
 $router->get('/health', function (Request $req) {
     $dbCheck = Database::checkConnection();
 
@@ -72,10 +75,6 @@ $router->get('/health', function (Request $req) {
     return Response::html($html);
 });
 
-/**
- * Route: GET /api/health
- * Purpose: JSON health-check endpoint for automated monitors & testing
- */
 $router->get('/api/health', function (Request $req) {
     $dbCheck = Database::checkConnection();
 
@@ -85,7 +84,7 @@ $router->get('/api/health', function (Request $req) {
         'app' => [
             'name'        => Config::get('app.name', 'RewardBox'),
             'environment' => Config::get('app.env', 'development'),
-            'version'     => '1.0.0-phase1',
+            'version'     => '1.1.0-phase2',
         ],
         'runtime' => [
             'php_version' => PHP_VERSION,
@@ -100,6 +99,33 @@ $router->get('/api/health', function (Request $req) {
     ], $dbCheck['connected'] ? 200 : 503);
 });
 
+/**
+ * Authentication Routes (Phase 2)
+ */
+// Guest login
+$router->get('/login', [AuthController::class, 'showLogin'], [GuestMiddleware::class]);
+$router->post('/login', [AuthController::class, 'processLogin'], [CsrfMiddleware::class]);
+
+// Guest registration
+$router->get('/register', [AuthController::class, 'showRegister'], [GuestMiddleware::class]);
+$router->post('/register', [AuthController::class, 'processRegister'], [CsrfMiddleware::class]);
+
+// Logout (POST with CSRF protection, plus GET fallback)
+$router->post('/logout', [AuthController::class, 'logout'], [CsrfMiddleware::class]);
+$router->get('/logout', [AuthController::class, 'logout']);
+
+/**
+ * Protected Customer Routes (Phase 2)
+ */
+$router->get('/customer/dashboard', [CustomerDashboardController::class, 'index'], [AuthMiddleware::customer()]);
+
+/**
+ * Protected Admin Routes (Phase 2)
+ */
+$router->get('/admin/dashboard', [AdminDashboardController::class, 'index'], [AuthMiddleware::admin()]);
+
+// =====================================================================
 // 4. Dispatch the Request and send the Response
+// =====================================================================
 $response = $router->dispatch($request);
 $response->send();

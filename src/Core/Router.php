@@ -6,7 +6,7 @@ namespace RewardBox\Core;
 
 /**
  * Class Router
- * Clean, lightweight HTTP request router.
+ * Clean, lightweight HTTP request router supporting middleware pipelines.
  */
 class Router
 {
@@ -15,45 +15,74 @@ class Router
     /**
      * Register a GET route.
      */
-    public function get(string $path, callable|array $handler): self
+    public function get(string $path, callable|array $handler, array $middlewares = []): self
     {
-        return $this->addRoute('GET', $path, $handler);
+        return $this->addRoute('GET', $path, $handler, $middlewares);
     }
 
     /**
      * Register a POST route.
      */
-    public function post(string $path, callable|array $handler): self
+    public function post(string $path, callable|array $handler, array $middlewares = []): self
     {
-        return $this->addRoute('POST', $path, $handler);
+        return $this->addRoute('POST', $path, $handler, $middlewares);
     }
 
     /**
-     * Add a route definition.
+     * Add a route definition with optional middlewares.
      */
-    public function addRoute(string $method, string $path, callable|array $handler): self
+    public function addRoute(string $method, string $path, callable|array $handler, array $middlewares = []): self
     {
         $normalizedPath = '/' . trim($path, '/');
-        $this->routes[strtoupper($method)][$normalizedPath] = $handler;
+        $this->routes[strtoupper($method)][$normalizedPath] = [
+            'handler'     => $handler,
+            'middlewares' => $middlewares,
+        ];
         return $this;
     }
 
     /**
-     * Dispatch the current request to the matched handler.
+     * Dispatch the current request through middlewares to the matched handler.
      */
     public function dispatch(Request $request): Response
     {
         $method = $request->getMethod();
         $path   = $request->getPath();
 
-        $handler = $this->routes[$method][$path] ?? null;
+        $route = $this->routes[$method][$path] ?? null;
 
-        if ($handler === null) {
+        if ($route === null) {
             return $this->handleNotFound($request);
         }
 
         try {
-            $result = null;
+            // 1. Execute middleware pipeline
+            foreach ($route['middlewares'] as $middleware) {
+                $mwResponse = null;
+
+                if (is_callable($middleware)) {
+                    $mwResponse = call_user_func($middleware, $request);
+                } elseif (is_object($middleware) && method_exists($middleware, 'handle')) {
+                    $mwResponse = $middleware->handle($request);
+                } elseif (is_string($middleware) && class_exists($middleware)) {
+                    $mwInstance = new $middleware();
+                    if (method_exists($mwInstance, 'handle')) {
+                        $mwResponse = $mwInstance->handle($request);
+                    }
+                } elseif (is_array($middleware) && count($middleware) === 2) {
+                    [$mwClass, $mwMethod] = $middleware;
+                    $mwInstance = is_object($mwClass) ? $mwClass : new $mwClass();
+                    $mwResponse = call_user_func([$mwInstance, $mwMethod], $request);
+                }
+
+                if ($mwResponse instanceof Response) {
+                    return $mwResponse;
+                }
+            }
+
+            // 2. Execute route handler
+            $handler = $route['handler'];
+            $result  = null;
 
             if (is_callable($handler)) {
                 $result = call_user_func($handler, $request);
