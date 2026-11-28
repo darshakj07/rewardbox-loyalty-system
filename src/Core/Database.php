@@ -19,7 +19,7 @@ class Database
 
     private function __construct()
     {
-        $this->connect();
+        // Connection is established lazily when getConnection() is called.
     }
 
     /**

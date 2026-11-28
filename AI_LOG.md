@@ -14,6 +14,7 @@ This document provides a transparent and verifiable record of meaningful AI inte
 | **04** | Phase 1 | **[AI Mistake #1] Helper Functions Defined Inside Class File** | **Defect & Correction** | `Call to undefined function url()` during test run; moved to `src/Helpers/functions.php`. |
 | **05** | Phase 1 | **[AI Mistake #2] Unconditional Session Start in CLI Environment** | **Defect & Correction** | `session_start()` permission warning in CLI tests; guarded in `bootstrap.php` and hardened `Session.php`. |
 | **06** | Phase 1 | URL Subfolder Normalization for XAMPP | Framework Engineering | Built robust `normalizePath()` in `Request.php` to handle virtual subfolders cleanly. |
+| **07** | Phase 1 | **[Code Review Finding] Apache Rewrite Subfolder Loop Prevention & Lazy PDO** | **Defect & Correction** | Fixed potential internal rewrite loop in root `.htaccess` and converted PDO instantiation to lazy loading. |
 
 ---
 
@@ -86,3 +87,13 @@ This document provides a transparent and verifiable record of meaningful AI inte
 - **Context:** In XAMPP, users typically run apps under subfolders such as `http://localhost/rewardbox-loyalty-system/public/`. Standard routers expecting `/health` will fail if `$requestUri` is `/rewardbox-loyalty-system/public/health`.
 - **AI Action:** Designed `normalizePath()` in `src/Core/Request.php` to dynamically inspect `SCRIPT_NAME` and strip the directory prefix, ensuring consistent routing across both virtual hosts and subfolder installations.
 - **Verification:** Unit test 7 in `tests/test_phase1.php` specifically validates that `/rewardbox-loyalty-system/public/health` normalizes to `/health`.
+
+---
+
+### Interaction 07: [Code Review Finding] – Apache Rewrite Loop & Lazy PDO Connection
+- **Context:** Detailed verification of `.htaccess` rewrite rules in subfolder execution on XAMPP.
+- **Defect Identified:** Root `.htaccess` had `RewriteCond %{REQUEST_URI} !^/public/`. When accessed under a subfolder (`/rewardbox-loyalty-system/`), `REQUEST_URI` never starts with `^/public/`, creating an internal recursive rewrite loop to `public/public/...` on Apache. Additionally, `Database::__construct()` connected immediately instead of on-demand.
+- **Correction:** 
+  1. Updated root rewrite condition to `RewriteCond %{REQUEST_URI} !/public/ [NC]` and upgraded file denial syntax to Apache 2.4 `<IfModule mod_authz_core.c> Require all denied </IfModule>`.
+  2. Converted `Database` singleton to lazy initialization so `Database::getInstance()` does not attempt socket connection until query execution.
+- **Verification:** Verified test suite passes and verified Apache URL matching patterns.
