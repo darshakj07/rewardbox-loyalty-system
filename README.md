@@ -1,0 +1,256 @@
+# RewardBox – Smart Customer Loyalty Rewards System
+
+RewardBox is a product-based customer loyalty rewards web application designed for physical manufacturing companies. Customers earn loyalty points by scanning product box QR codes and claiming unique concealed codes found inside the packaging, which they can later redeem for physical and digital catalog rewards.
+
+This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with a lightweight Model-View-Controller (MVC) architecture, strict audit-grade points ledgers, and zero mandatory external framework dependencies.
+
+---
+
+## Table of Contents
+
+- [Features Overview](#features-overview)
+- [Technology Stack](#technology-stack)
+- [Phase 1 Current Status](#phase-1-current-status)
+- [Prerequisites & Requirements](#prerequisites--requirements)
+- [Installation & Setup Instructions](#installation--setup-instructions)
+  - [Step 1: Clone or Place in XAMPP](#step-1-clone-or-place-in-xampp)
+  - [Step 2: Environment Configuration](#step-2-environment-configuration)
+  - [Step 3: Database Setup via phpMyAdmin](#step-3-database-setup-via-phpmyadmin)
+  - [Step 4: Launch Apache and MySQL](#step-4-launch-apache-and-mysql)
+- [How to Run and Test the Application](#how-to-run-and-test-the-application)
+- [Demo Credentials](#demo-credentials)
+- [Project Architecture & Directory Structure](#project-architecture--directory-structure)
+- [Testing & Quality Assurance](#testing--quality-assurance)
+- [Documentation Roadmap](#documentation-roadmap)
+
+---
+
+## Features Overview
+
+### Customer Experience (Planned for Phases 3–6)
+- **Account Registration & Login:** Secure authentication with session hardening.
+- **Points Balance Card:** Live points balance backed by an immutable ledger.
+- **Two-Factor Packaging Claim Flow:**
+  - Exterior QR code directs user directly to the claim page.
+  - Concealed scratch-off code inside the box is submitted for validation.
+- **Points Earning History:** Traceable credit logs for every box claimed.
+- **Reward Catalog:** Browse available merchandise and digital vouchers with live stock status.
+- **Redemption Request Tracker:** Real-time multi-stage status tracking (`pending`, `approved`, `rejected`, `fulfilled`).
+
+### Factory Owner / Admin Portal (Planned for Phases 4–7)
+- **Executive Analytics Dashboard:** Chart.js visualizations for claims over time, active customers, and reward redemptions.
+- **Product Management:** Manage manufacturing items, SKUs, and points-per-box allocations.
+- **Cryptographic Batch Code Generator:** Generate bulk CSPRNG claim codes, compute SHA-256 hashes, and export print-ready CSVs and packaging QR codes.
+- **Redemption Lifecycle Management:** Review, hold points, approve, reject with refund, or mark fulfilled.
+- **Fraud Prevention & Security Monitor:** Track failed claim attempts, rate-limited IPs, and suspicious activity.
+- **Audit Logs:** Immutable audit trail of administrative modifications.
+
+---
+
+## Technology Stack
+
+- **Backend:** Pure Core PHP 8.2+ (No Laravel, Symfony, or other frameworks)
+- **Database:** MariaDB 10.4.32+ / MySQL (InnoDB engine, strict foreign keys, pessimistic row locking)
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
+- **UI Framework:** Bootstrap 5.3 (Responsive desktop, tablet, and mobile)
+- **Local Development Environment:** XAMPP (Apache + MariaDB)
+- **Data Visualizations:** Chart.js (Phase 7)
+- **QR Codes:** Embedded lightweight PHP QR generation (Phase 4)
+- **Version Control:** Git & GitHub
+
+---
+
+## Phase 1 Current Status
+
+Phase 1 establishes the foundational architecture and skeleton:
+- [x] Initialized Git repository and set up `.gitignore`
+- [x] Environment configuration loader (`.env.example` and native `Env.php`)
+- [x] MariaDB schema (`database/schema.sql`) and demo seed (`database/seed.sql`)
+- [x] Core PHP foundation (`Database.php`, `Router.php`, `Request.php`, `Response.php`, `Session.php`, `View.php`)
+- [x] Front controller (`public/index.php`) and Apache rewrite rules (`.htaccess`)
+- [x] System Health check route (`/health`) and JSON Diagnostics API (`/api/health`)
+- [x] Automated Phase 1 verification test suite (`tests/test_phase1.php`)
+- [x] Comprehensive documentation (`README.md`, `ASSUMPTIONS.md`, `ARCHITECTURE.md`, `TESTING.md`, `AI_LOG.md`)
+
+---
+
+## Prerequisites & Requirements
+
+- **XAMPP for Windows** (or Linux/macOS equivalent) with **PHP 8.2+** and **MariaDB 10.4+**.
+- Modern web browser (Chrome, Edge, Firefox, Safari).
+- Composer is **NOT required** for Phase 1.
+
+---
+
+## Installation & Setup Instructions
+
+Follow these simple, beginner-friendly steps to set up RewardBox on your local machine:
+
+### Step 1: Clone or Place in XAMPP
+Ensure the project is located inside your XAMPP `htdocs` folder:
+```
+C:\xampp\htdocs\rewardbox-loyalty-system
+```
+
+### Step 2: Environment Configuration
+1. In the project root, a `.env.example` template is provided.
+2. The local `.env` file is already pre-configured for standard XAMPP defaults:
+   ```ini
+   APP_NAME=RewardBox
+   APP_ENV=development
+   APP_URL=http://localhost/rewardbox-loyalty-system/public
+   APP_DEBUG=true
+
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=rewardbox
+   DB_USERNAME=root
+   DB_PASSWORD=
+
+   SESSION_LIFETIME=1800
+   ```
+*(If your local MySQL root password is non-empty, update `DB_PASSWORD` in `.env` accordingly).*
+
+### Step 3: Database Setup via phpMyAdmin
+1. Open your browser and navigate to **phpMyAdmin**:
+   ```
+   http://localhost/phpmyadmin
+   ```
+2. Click on the **Databases** tab in the top navigation.
+3. In the **Create database** field, enter:
+   - Database name: `rewardbox`
+   - Collation: `utf8mb4_unicode_ci`
+4. Click **Create**.
+5. Select the newly created `rewardbox` database from the left sidebar.
+6. Click on the **Import** tab at the top.
+7. Click **Choose File** and select:
+   ```
+   C:\xampp\htdocs\rewardbox-loyalty-system\database\schema.sql
+   ```
+8. Click **Import** at the bottom of the page.
+9. *(Optional Demo Data)*: To import sample products, rewards, and demo accounts, repeat the import step using:
+   ```
+   C:\xampp\htdocs\rewardbox-loyalty-system\database\seed.sql
+   ```
+
+### Step 4: Launch Apache and MySQL
+1. Open the **XAMPP Control Panel**.
+2. Click **Start** next to **Apache**.
+3. Click **Start** next to **MySQL**.
+4. Ensure both modules display green indicators.
+
+---
+
+## How to Run and Test the Application
+
+Once Apache and MySQL are running:
+
+### 1. View Application Homepage
+Open your web browser and navigate to:
+```
+http://localhost/rewardbox-loyalty-system/public/
+```
+*(Or via root redirect: `http://localhost/rewardbox-loyalty-system/`)*
+
+### 2. View System Health & Database Diagnostics
+Navigate to:
+```
+http://localhost/rewardbox-loyalty-system/public/health
+```
+This page performs a live database ping via PDO and confirms:
+- Application status and environment
+- PHP runtime version
+- MariaDB connection status, active database name, and server version (without revealing sensitive passwords)
+
+### 3. Automated JSON Health Check
+For automated monitoring or CLI checks, access:
+```
+http://localhost/rewardbox-loyalty-system/public/api/health
+```
+
+### 4. Running the Built-in Automated Test Script
+From your terminal in the project directory, run:
+```bash
+php tests/test_phase1.php
+```
+This tests configuration loading, router dispatching, view rendering, XSS escaping, subfolder normalization, and database connectivity.
+
+---
+
+## Demo Credentials
+
+*(Available after importing `database/seed.sql` in Phase 2)*
+
+| Role | Email | Password | Default Points |
+| :--- | :--- | :--- | :--- |
+| **Factory Administrator** | `admin@rewardbox.local` | `Admin@123` | N/A |
+| **Verified Customer** | `customer@rewardbox.local` | `Customer@123` | 50 Points |
+
+---
+
+## Project Architecture & Directory Structure
+
+```
+rewardbox-loyalty-system/
+├── .env.example             # Safe environment variable template
+├── .gitignore               # Excludes secrets, temporary files, and uploads
+├── README.md                # Main documentation and setup guide
+├── ASSUMPTIONS.md           # Business and technical decisions log
+├── ARCHITECTURE.md          # Technical design, component overview, and data flows
+├── TESTING.md               # Test cases, security verification, and results
+├── AI_LOG.md                # Transparent record of AI interactions and bug fixes
+│
+├── config/                  # Configuration definitions
+│   ├── app.php              # Application settings (session, timezone)
+│   ├── database.php         # PDO connection parameters
+│   └── constants.php        # Roles, statuses, and ledger transaction enums
+│
+├── database/                # Database definitions for phpMyAdmin
+│   ├── schema.sql           # Complete relational schema (InnoDB, foreign keys, indexes)
+│   └── seed.sql             # Optional initial accounts, products, and rewards
+│
+├── src/                     # Core application source code
+│   ├── bootstrap.php        # Application bootstrap & PSR-4 autoloader
+│   ├── Core/                # Framework-independent architectural components
+│   │   ├── Config.php       # Dot-notation configuration reader
+│   │   ├── Database.php     # Singleton PDO wrapper & transaction manager
+│   │   ├── Env.php          # Native .env parser
+│   │   ├── Request.php      # HTTP request encapsulation & subfolder normalizer
+│   │   ├── Response.php     # HTTP response helper (JSON, HTML, redirects)
+│   │   ├── Router.php       # Clean URL routing engine with 404/500 handling
+│   │   ├── Session.php      # Secure session manager (HttpOnly, SameSite)
+│   │   └── View.php         # PHP view renderer with layout support
+│   └── Helpers/
+│       └── functions.php    # Global XSS escape e() and URL helper url()
+│
+├── views/                   # Template views
+│   ├── layouts/
+│   │   └── base.php         # Responsive Bootstrap 5 master layout
+│   ├── home/
+│   │   └── index.php        # Landing and Phase 1 status overview
+│   └── health/
+│       └── index.php        # Real-time health diagnostic dashboard
+│
+├── public/                  # Web server document root
+│   ├── .htaccess            # Apache rewrite rules & sensitive file protection
+│   ├── index.php            # Front controller (single entry point)
+│   └── uploads/             # User and reward assets (.gitkeep preserved)
+│
+└── tests/                   # Verification test scripts
+    └── test_phase1.php      # Phase 1 automated regression & component check
+```
+
+---
+
+## Testing & Quality Assurance
+
+All architectural components in Phase 1 have been verified with automated checks. For full test case descriptions, edge-case evaluations, and reproduction steps, see [TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md).
+
+---
+
+## Documentation Roadmap
+
+- **[ASSUMPTIONS.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/ASSUMPTIONS.md):** Business rules, QR code logic, ledger holding mechanics.
+- **[ARCHITECTURE.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/ARCHITECTURE.md):** Architectural design, database ER diagram, security plan.
+- **[TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md):** Executed tests, security audits, and bug resolution logs.
+- **[AI_LOG.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/AI_LOG.md):** Honest log of AI interactions, mistakes discovered, and corrections made.

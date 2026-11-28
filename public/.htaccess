@@ -1,0 +1,28 @@
+# RewardBox - Apache URL Rewriting and Security Hardening
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent directory indexing
+    Options -Indexes
+
+    # Redirect trailing slashes if not a folder
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Handle front controller routing
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Block access to hidden or sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(env|sql|log|md|json)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

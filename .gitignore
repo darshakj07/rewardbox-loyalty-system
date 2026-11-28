@@ -1,0 +1,25 @@
+# Environment file
+.env
+
+# Logs and temp files
+*.log
+temp/
+tmp/
+
+# Composer and third-party vendor (if used)
+vendor/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Uploads directory contents except .gitkeep
+public/uploads/*
+!public/uploads/.gitkeep

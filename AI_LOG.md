@@ -1,0 +1,88 @@
+# AI_LOG.md – AI-Assisted Development Log
+
+This document provides a transparent and verifiable record of meaningful AI interactions, design discussions, and real technical mistakes encountered and corrected during the development of **RewardBox**.
+
+---
+
+## Log Summary Table
+
+| ID | Phase | Interaction Topic | Type | Outcome |
+| :--- | :--- | :--- | :--- | :--- |
+| **01** | Phase 1 | Environment Inspection & Stack Verification | Architectural Decision | Confirmed PHP 8.2.12 and MariaDB 10.4.32 on local XAMPP. |
+| **02** | Phase 1 | Database Setup Strategy (phpMyAdmin vs Migrations) | Alignment & Requirements | Adopted single `schema.sql` and `seed.sql` for simple phpMyAdmin import. |
+| **03** | Phase 1 | Double-Spend Prevention & Two-Factor Packaging | Domain Modeling | Designed exterior QR Code + interior concealed code architecture with InnoDB row-level locking. |
+| **04** | Phase 1 | **[AI Mistake #1] Helper Functions Defined Inside Class File** | **Defect & Correction** | `Call to undefined function url()` during test run; moved to `src/Helpers/functions.php`. |
+| **05** | Phase 1 | **[AI Mistake #2] Unconditional Session Start in CLI Environment** | **Defect & Correction** | `session_start()` permission warning in CLI tests; guarded in `bootstrap.php` and hardened `Session.php`. |
+| **06** | Phase 1 | URL Subfolder Normalization for XAMPP | Framework Engineering | Built robust `normalizePath()` in `Request.php` to handle virtual subfolders cleanly. |
+
+---
+
+## Detailed Interaction Records
+
+### Interaction 01: Environment Inspection & Core Constraints
+- **Context:** The project requires Core PHP 8.2+ without frameworks on XAMPP.
+- **AI Action:** Inspected the working directory and CLI binaries using terminal tools. Identified PHP 8.2.12 CLI on PATH and MariaDB 10.4.32 in `C:\xampp\mysql\bin\mysql.exe`.
+- **Finding:** The working directory was initially empty with no prior files.
+- **Architectural Impact:** Confirmed strict adherence to pure Core PHP with no external framework dependencies.
+
+---
+
+### Interaction 02: Database Setup Alignment (phpMyAdmin Simplicity)
+- **Context:** The initial plan suggested migration-style scripts. The user clarified: *"I want the database setup to be simple, similar to my Assignment 1 project. Use XAMPP and phpMyAdmin... Do not use a migration framework or complicated database setup."*
+- **AI Action:** Adjusted database architecture to a single, idempotent `database/schema.sql` that creates the `rewardbox` database with proper UTF-8 collation, InnoDB engine, strict foreign keys, and indexes. Created an optional `database/seed.sql` for test fixtures.
+- **Outcome:** The user and evaluators can import the entire database in phpMyAdmin with two clicks.
+
+---
+
+### Interaction 03: Two-Factor Packaging Mechanism & Ledger Hold
+- **Context:** Designing the code claiming and points redemption workflows.
+- **Discussion:** Physical boxes present a retail tampering risk if QR codes contain points directly.
+- **AI Solution:** 
+  1. Exterior QR code holds only a public box UUID directing to the claim URL (`/claim?box_uid=...`).
+  2. The actual secret claim code is concealed inside the box packaging.
+  3. The database stores SHA-256 hashes of unredeemed codes to prevent code leaks from DB dumps.
+  4. Redemptions implement a four-stage ledger hold (`pending` holds points, `rejected` refunds points, `fulfilled` finalizes deduction).
+
+---
+
+### Interaction 04: [AI Mistake #1] – Global Helper Scoping in `View.php`
+- **What the AI Did:** During initial code generation of `src/Core/View.php`, the AI placed the global procedural helper functions `e()` (XSS escaping) and `url()` at the bottom of `src/Core/View.php`, assuming that loading the class would make the functions globally available.
+- **How the Mistake was Discovered:** The AI executed the automated test suite `php tests/test_phase1.php`. The test crashed immediately with:
+  ```
+  PHP Fatal error: Uncaught Error: Call to undefined function url() in C:\xampp\htdocs\rewardbox-loyalty-system\views\home\index.php:13
+  Stack trace:
+  #0 C:\xampp\htdocs\rewardbox-loyalty-system\src\Core\View.php(37): require()
+  #1 C:\xampp\htdocs\rewardbox-loyalty-system\tests\test_phase1.php(55): RewardBox\Core\View::render('home/index', Array, 'base')
+  ```
+- **Root Cause Analysis:** PHP's PSR-4 `spl_autoload_register` only intercepts and autoloads *classes, interfaces, and traits*. It does **not** autoload procedural functions. When the view template was evaluated before `View` had explicitly loaded procedural definitions, the function was undefined in local view scope.
+- **How it was Corrected:**
+  1. Extracted all global helper functions into a dedicated file: `src/Helpers/functions.php`.
+  2. Added an explicit `require_once __DIR__ . '/Helpers/functions.php';` in `src/bootstrap.php` so all helpers are guaranteed to be in memory before any controller or view executes.
+  3. Re-ran `tests/test_phase1.php` and verified the fix passed.
+
+---
+
+### Interaction 05: [AI Mistake #2] – Unconditional Session Start in CLI Environment
+- **What the AI Did:** In `src/bootstrap.php`, the AI called `RewardBox\Core\Session::start();` unconditionally for all execution contexts.
+- **How the Mistake was Discovered:** When executing automated verification via CLI (`php tests/test_phase1.php`), PHP emitted runtime permission warnings:
+  ```
+  PHP Warning: session_start(): open(C:\xampp\tmp\sess_isnvhrum9sj48eact9dcoq6047, O_RDWR) failed: Permission denied (13) in C:\xampp\htdocs\rewardbox-loyalty-system\src\Core\Session.php on line 43
+  PHP Warning: session_start(): Failed to read session data: files (path: C:\xampp\tmp) in C:\xampp\htdocs\rewardbox-loyalty-system\src\Core\Session.php on line 43
+  ```
+- **Root Cause Analysis:** In CLI mode, sessions do not have a web browser client or standard session cookie transport. Furthermore, in restricted environments, the CLI user may not have write privileges to Apache's `C:\xampp\tmp` directory.
+- **How it was Corrected:**
+  1. Updated `src/bootstrap.php` to only start sessions when running under a web SAPI:
+     ```php
+     if (php_sapi_name() !== 'cli') {
+         RewardBox\Core\Session::start();
+     }
+     ```
+  2. Hardened `src/Core/Session.php` by checking `if (!headers_sent())` before sending cookie parameters and adding graceful suppression (`@session_start()`) when CLI unit scripts exercise session methods.
+  3. Re-ran `tests/test_phase1.php` and confirmed clean output with zero warnings.
+
+---
+
+### Interaction 06: URL Subfolder Normalization for XAMPP
+- **Context:** In XAMPP, users typically run apps under subfolders such as `http://localhost/rewardbox-loyalty-system/public/`. Standard routers expecting `/health` will fail if `$requestUri` is `/rewardbox-loyalty-system/public/health`.
+- **AI Action:** Designed `normalizePath()` in `src/Core/Request.php` to dynamically inspect `SCRIPT_NAME` and strip the directory prefix, ensuring consistent routing across both virtual hosts and subfolder installations.
+- **Verification:** Unit test 7 in `tests/test_phase1.php` specifically validates that `/rewardbox-loyalty-system/public/health` normalizes to `/health`.
