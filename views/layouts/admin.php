@@ -65,14 +65,14 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 4">
-                            <i class="bi bi-boxes me-2"></i>Products & SKUs <span class="badge bg-dark-subtle text-muted float-end">Phase 4</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'products' ? 'active' : '' ?>" href="<?= url('/admin/products') ?>">
+                            <i class="bi bi-boxes me-2"></i>Products & SKUs
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 4">
-                            <i class="bi bi-qr-code me-2"></i>Batch Codes <span class="badge bg-dark-subtle text-muted float-end">Phase 4</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'batches' ? 'active' : '' ?>" href="<?= url('/admin/batches') ?>">
+                            <i class="bi bi-qr-code me-2"></i>Batch Codes
+                        </a>
                     </li>
                     <li class="nav-item">
                         <span class="nav-link text-muted" title="Coming in Phase 6">

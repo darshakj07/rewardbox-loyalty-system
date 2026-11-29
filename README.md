@@ -83,6 +83,17 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 - [x] Factory administrator console layout with navigation sidebar (`views/layouts/admin.php`)
 - [x] Automated Phase 2 verification test suite with 27 assertions (`tests/test_phase2.php`)
 
+### Phase 3: Product Management, Code Batches & QR Infrastructure (Completed)
+- [x] Admin product management (Add, Edit, View, Activate/Deactivate, Duplicate SKU rejection)
+- [x] Cryptographic batch code generation using secure CSPRNG (`random_bytes`)
+- [x] Irreversible SHA-256 secret claim code hash storage in `product_codes`
+- [x] Pure PHP QR Code generator (`QrCodeService`) generating scalable vector graphics (SVG)
+- [x] Two-Factor physical packaging separation (exterior public box QR vs concealed inner scratch code)
+- [x] Industrial packaging CSV export (`/admin/batches/download-csv?id=X`)
+- [x] Printable packaging cards preview with rendered QR codes (`/admin/batches/print-packaging?id=X`)
+- [x] Administrative audit logging (`AuditService`) on all product and batch operations
+- [x] Automated Phase 3 verification test suite with 26 assertions (`tests/test_phase3.php`)
+
 ---
 
 ## Prerequisites & Requirements
@@ -187,14 +198,45 @@ php tests/test_phase1.php
 
 # Phase 2: Authentication, BCRYPT hashing, CSRF tokens, rate limiter, and role guards
 php tests/test_phase2.php
+
+# Phase 3: Product CRUD, batch code generation, SHA-256 hashes, vector QR SVG, and packaging export
+php tests/test_phase3.php
 ```
 
-### 5. Authentication & Dashboard Navigation (Phase 2)
+### 5. Application URLs & Navigation (Phases 1–3)
 Once MariaDB and Apache are active:
+- **Homepage:** `http://localhost/rewardbox-loyalty-system/public/`
+- **System Health:** `http://localhost/rewardbox-loyalty-system/public/health`
 - **Sign In Page:** `http://localhost/rewardbox-loyalty-system/public/login`
 - **Customer Registration:** `http://localhost/rewardbox-loyalty-system/public/register`
-- **Customer Dashboard:** `http://localhost/rewardbox-loyalty-system/public/customer/dashboard` *(Protected: requires customer login)*
-- **Admin Console:** `http://localhost/rewardbox-loyalty-system/public/admin/dashboard` *(Protected: requires admin login)*
+- **Customer Dashboard:** `http://localhost/rewardbox-loyalty-system/public/customer/dashboard` *(Protected)*
+- **Admin Console:** `http://localhost/rewardbox-loyalty-system/public/admin/dashboard` *(Protected)*
+- **Admin Products Catalog:** `http://localhost/rewardbox-loyalty-system/public/admin/products` *(Protected)*
+- **Admin Code Batches:** `http://localhost/rewardbox-loyalty-system/public/admin/batches` *(Protected)*
+
+---
+
+## Manufacturing Packaging & Code Export Process
+
+RewardBox resolves the physical retail tampering dilemma through a **two-factor packaging architecture**:
+
+```
++-----------------------------------------------------------------------------------------+
+|                                    PHYSICAL PRODUCT BOX                                 |
+|                                                                                         |
+|   [EXTERIOR PACKAGING / STICKER]                     [INTERIOR CONCEALED LABEL]         |
+|   Public QR Code:                                    Concealed Secret Claim Code:       |
+|   https://domain/claim?box_uid=BOX-8F21A79B3D4E      RB-984F-21A7-67D2                  |
+|   (Directs to portal; safe if viewed in retail store) (Concealed under scratch-off/seal)|
++-----------------------------------------------------------------------------------------+
+```
+
+1. **Lot Generation:** Factory admin selects an active product model and specifies quantity (1–500 boxes).
+2. **Cryptographic Entropy:** `CodeGeneratorService` produces CSPRNG codes (`RB-XXXX-XXXX-XXXX`) and unique public box identifiers (`BOX-XXXX...`).
+3. **Irreversible Database Hashing:** The database stores `secret_code_hash = hash('sha256', $secretCode)`. Plaintext codes are **never** stored in the database.
+4. **Manufacturing Export:** 
+   - **CSV Download (`/admin/batches/download-csv?id=X`):** Provides a standard CSV with columns `Box UID`, `Public QR Claim URL`, `Concealed Secret Code`, `Prefix`, `SKU`, `Product`, `Points`.
+   - **Printable Card Sheet (`/admin/batches/print-packaging?id=X`):** Printable sheet of box inserts formatted with vector SVG QR codes and scratch-off panels.
 
 ---
 

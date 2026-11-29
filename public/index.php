@@ -10,7 +10,9 @@ declare(strict_types=1);
 // 1. Bootstrap the application (Autoloader, Constants, Helpers, Env, Session)
 require_once __DIR__ . '/../src/bootstrap.php';
 
+use RewardBox\Controllers\Admin\BatchController as AdminBatchController;
 use RewardBox\Controllers\Admin\DashboardController as AdminDashboardController;
+use RewardBox\Controllers\Admin\ProductController as AdminProductController;
 use RewardBox\Controllers\AuthController;
 use RewardBox\Controllers\Customer\DashboardController as CustomerDashboardController;
 use RewardBox\Core\Config;
@@ -84,7 +86,7 @@ $router->get('/api/health', function (Request $req) {
         'app' => [
             'name'        => Config::get('app.name', 'RewardBox'),
             'environment' => Config::get('app.env', 'development'),
-            'version'     => '1.1.0-phase2',
+            'version'     => '1.2.0-phase3',
         ],
         'runtime' => [
             'php_version' => PHP_VERSION,
@@ -110,19 +112,40 @@ $router->post('/login', [AuthController::class, 'processLogin'], [CsrfMiddleware
 $router->get('/register', [AuthController::class, 'showRegister'], [GuestMiddleware::class]);
 $router->post('/register', [AuthController::class, 'processRegister'], [CsrfMiddleware::class]);
 
-// Logout (POST with CSRF protection, plus GET fallback)
+// Logout
 $router->post('/logout', [AuthController::class, 'logout'], [CsrfMiddleware::class]);
 $router->get('/logout', [AuthController::class, 'logout']);
 
 /**
- * Protected Customer Routes (Phase 2)
+ * Customer Routes (Phase 2)
  */
 $router->get('/customer/dashboard', [CustomerDashboardController::class, 'index'], [AuthMiddleware::customer()]);
 
 /**
- * Protected Admin Routes (Phase 2)
+ * Admin Routes: Dashboard (Phase 2)
  */
 $router->get('/admin/dashboard', [AdminDashboardController::class, 'index'], [AuthMiddleware::admin()]);
+
+/**
+ * Admin Routes: Product Management (Phase 3)
+ */
+$router->get('/admin/products', [AdminProductController::class, 'index'], [AuthMiddleware::admin()]);
+$router->get('/admin/products/create', [AdminProductController::class, 'create'], [AuthMiddleware::admin()]);
+$router->post('/admin/products/create', [AdminProductController::class, 'store'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->get('/admin/products/edit', [AdminProductController::class, 'edit'], [AuthMiddleware::admin()]);
+$router->post('/admin/products/edit', [AdminProductController::class, 'update'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->post('/admin/products/toggle-status', [AdminProductController::class, 'toggleStatus'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+
+/**
+ * Admin Routes: Code Batches & Packaging QR Export (Phase 3)
+ */
+$router->get('/admin/batches', [AdminBatchController::class, 'index'], [AuthMiddleware::admin()]);
+$router->get('/admin/batches/create', [AdminBatchController::class, 'create'], [AuthMiddleware::admin()]);
+$router->post('/admin/batches/create', [AdminBatchController::class, 'store'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->get('/admin/batches/view', [AdminBatchController::class, 'view'], [AuthMiddleware::admin()]);
+$router->get('/admin/batches/export', [AdminBatchController::class, 'export'], [AuthMiddleware::admin()]);
+$router->get('/admin/batches/download-csv', [AdminBatchController::class, 'downloadCsv'], [AuthMiddleware::admin()]);
+$router->get('/admin/batches/print-packaging', [AdminBatchController::class, 'printPackaging'], [AuthMiddleware::admin()]);
 
 // =====================================================================
 // 4. Dispatch the Request and send the Response

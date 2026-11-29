@@ -17,6 +17,8 @@ This document provides a transparent and verifiable record of meaningful AI inte
 | **07** | Phase 1 | **[Code Review Finding] Apache Rewrite Subfolder Loop Prevention & Lazy PDO** | **Defect & Correction** | Fixed potential internal rewrite loop in root `.htaccess` and converted PDO instantiation to lazy loading. |
 | **08** | Phase 2 | Authentication, CSRF Protection & Role Layouts | Feature Engineering | Implemented BCRYPT auth, timing-safe CSRF, role middleware, and separate layouts. |
 | **09** | Phase 2 | **[AI Mistake #3] RateLimiter ON DUPLICATE KEY Assumption** | **Defect & Correction** | Corrected invalid `ON DUPLICATE KEY UPDATE` on non-unique index to check-then-insert without schema alteration. |
+| **10** | Phase 3 | Standalone Vector QR Code Engine Architecture | Framework Engineering | Engineered pure PHP Model 2 QR encoder with Galois Field ECC, avoiding all external Composer dependencies. |
+| **11** | Phase 3 | Cryptographic Code Storage vs Manufacturing Plaintext Export | Security & Domain Architecture | Kept database strictly one-way (SHA-256 only), streaming plaintext codes once in-memory for factory packaging export. |
 
 ---
 
@@ -126,3 +128,22 @@ This document provides a transparent and verifiable record of meaningful AI inte
   3. If no record is returned, it executes `INSERT INTO rate_limit_logs (action_key, identifier, attempt_count, first_attempt_at, last_attempt_at) VALUES (...)`.
   4. This resolved the defect completely and preserved 100% schema compatibility without requiring any table alterations.
 - **Verification:** Unit and integration checks in `tests/test_phase2.php` verified rate limit increments and threshold blocking.
+
+---
+
+### Interaction 10: Standalone Vector QR Code Engine Architecture
+- **Context:** The assignment mandates QR codes linking to public box claim entry points, without exposing secret codes. However, installing Composer packages was restricted unless strictly necessary, and binary dependencies (like ImageMagick or GD extensions) vary across student XAMPP installs.
+- **AI Action:** Designed and implemented a pure Core PHP QR Code Model 2 engine (`src/Services/QrCodeService.php`) utilizing standard Galois Field $GF(2^8)$ polynomials and Reed-Solomon Error Correction.
+- **Output Innovation:** Instead of generating fragile raster PNGs that can blur when printed on packaging labels, the engine outputs scalable vector graphics (`SVG`) and base64 Data URIs directly.
+- **Verification:** Verified that `QrCodeService::renderSvg()` outputs valid XML with crisp edges across multiple versions and tested in `tests/test_phase3.php`.
+
+---
+
+### Interaction 11: Cryptographic Code Storage vs Manufacturing Plaintext Export
+- **Context:** The security plan mandates storing irreversible SHA-256 hashes of secret codes to protect unredeemed codes if a database is dumped or compromised. However, physical packaging printing requires the manufacturer to print the actual redeemable secret codes on physical scratch-off labels.
+- **Architectural Solution:**
+  1. During batch generation in `CodeGeneratorService::generateBatch()`, CSPRNG codes (`RB-XXXX-XXXX-XXXX`) are created in memory.
+  2. The database receives **only** the SHA-256 hash (`secret_code_hash`), the public box UID, and the non-sensitive 4-character prefix hint.
+  3. The generation method streams the plaintext codes into a protected one-time session export payload (`batch_export_{id}`) allowing the factory admin to immediately download the manufacturing CSV or print packaging cards.
+  4. Once downloaded or the session cleared, plaintext codes cease to exist in memory or storage. No database administrator, SQL injection, or dumped database backup can ever expose unredeemed plaintext codes.
+- **Verification:** Validated that the database tables contain only 64-character hashes, while the export CSV correctly outputs full packaging pairs.

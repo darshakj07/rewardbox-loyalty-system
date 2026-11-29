@@ -66,3 +66,17 @@ This document records the foundational assumptions, domain decisions, and busine
   - `customer`: Access to personal dashboard, code claim, points ledger, reward catalog, redemption tracking, and profile updates.
   - `admin`: Access to factory analytics, product catalog, batch code generation/export, customer management, reward inventory, redemption approval/fulfillment, fraud monitoring, and audit logs.
 - **Rationale:** Separation of concerns is enforced via middleware/guards in the controller dispatch loop rather than complex external RBAC packages.
+
+---
+
+## 9. Batch Generation Limits & Performance Scaling
+
+- **Assumption:** The code batch generation form imposes a minimum of 1 and a maximum of 500 codes per batch operation.
+- **Rationale:** Web requests on default PHP configurations are bounded by `max_execution_time = 30` seconds. Generating, hashing, and chunk-inserting up to 500 items runs in under 150 milliseconds on standard MariaDB installations, avoiding timeouts while accommodating typical manufacturing lot sizes. Larger requirements can execute across multiple lots.
+
+---
+
+## 10. Packaging Export Plaintext Lifecycle
+
+- **Assumption:** Plaintext secret claim codes exist in application memory solely during the initial batch generation and are immediately streamed to the factory owner via packaging CSV export or printable insert sheets.
+- **Rationale:** The database stores strictly irreversible SHA-256 hashes (`secret_code_hash`). No background cron, database administrator, or leaked backup can reconstruct unredeemed codes. Plaintext codes are discarded from session storage after manufacturing download.

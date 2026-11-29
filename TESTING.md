@@ -175,3 +175,79 @@ All Phase 2 foundational components verified successfully.
 | **TC-34** | Views | Render `admin/dashboard` | Includes admin sidebar and privileges badge | Rendered correctly | **PASS** |
 | **TC-35** | Router | Dispatch pipeline with failing middleware | Returns middleware redirect response | Dispatched cleanly | **PASS** |
 | **TC-36** | Router | Dispatch pipeline with passing middleware | Dispatches to final controller handler | Dispatched cleanly | **PASS** |
+
+---
+
+## 8. Phase 3 Automated Test Suite (`tests/test_phase3.php`)
+
+```bash
+php tests/test_phase3.php
+```
+
+### Actual Execution Output
+```
+=== Running RewardBox Phase 3 Verification Checks ===
+
+ [PASS] Public QR Claim URL contains box_uid parameter
+ [PASS] Public QR Claim URL does NOT expose secret claim code
+ [PASS] QrCodeService renders valid XML SVG string
+ [PASS] QrCodeService SVG contains viewBox and crispEdges rendering
+ [PASS] QrCodeService renders valid base64 Data URI for <img> tags
+ [PASS] 100 generated secret codes are 100% unique
+ [PASS] 100 generated public box UIDs are 100% unique
+ [PASS] Secret codes match standard format RB-XXXX-XXXX-XXXX
+ [PASS] SHA-256 hash produces exactly 64 hexadecimal characters
+ [PASS] SHA-256 hash is irreversible and matches code
+ [PASS] Guest blocked from /admin/products (redirects to /login)
+ [PASS] Guest blocked from /admin/batches (redirects to /login)
+ [PASS] Customer blocked from /admin/products (redirects to /customer/dashboard)
+ [PASS] Customer blocked from /admin/batches (redirects to /customer/dashboard)
+ [PASS] Admin allowed to access /admin/products
+ [PASS] Admin allowed to access /admin/batches
+ [PASS] CsrfMiddleware blocks POST /admin/products/create without token
+ [PASS] CsrfMiddleware blocks POST /admin/batches/create without token
+ [PASS] CsrfMiddleware allows POST with valid CSRF token
+ [PASS] Products list view renders products table and Add button
+ [PASS] Product form view renders SKU, Points, and CSRF field
+ [PASS] Batches index view renders batch lot number and progress
+ [PASS] Batch view renders security notice about SHA-256 storage
+ [PASS] Print packaging view renders vector SVG QR and scratch-off panel
+ [PASS] Router intercepts customer requesting /admin/products and redirects
+ [PASS] Router dispatches admin to /admin/products handler
+
+=== Test Results: 26 / 26 Passed ===
+All Phase 3 components verified successfully.
+```
+
+---
+
+## 9. Phase 3 Test Cases Specification
+
+| Test ID | Module | Scenario / Input | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-37** | `QrCodeService` | Generate QR claim URL from public box UID | URL contains `/claim?box_uid=` | Valid canonical claim URL | **PASS** |
+| **TC-38** | `QrCodeService` | Check QR claim URL content | Does NOT expose secret claim code | Safe public URL | **PASS** |
+| **TC-39** | `QrCodeService` | Render QR code as SVG | Returns valid `<svg>...</svg>` XML | Valid XML SVG | **PASS** |
+| **TC-40** | `QrCodeService` | Inspect SVG attributes | Contains `viewBox` and `shape-rendering="crispEdges"` | Crisp vector attributes | **PASS** |
+| **TC-41** | `QrCodeService` | Render Data URI | Returns `data:image/svg+xml;base64,...` | Embeddable Data URI | **PASS** |
+| **TC-42** | `CSPRNG` | Generate 100 secret codes | 100% unique without collisions | Zero duplicates | **PASS** |
+| **TC-43** | `CSPRNG` | Generate 100 public box UIDs | 100% unique without collisions | Zero duplicates | **PASS** |
+| **TC-44** | `CSPRNG` | Format check on secret codes | Matches `RB-XXXX-XXXX-XXXX` | Matches regex | **PASS** |
+| **TC-45** | `SHA-256` | Verify secret code hash length | Exactly 64 hexadecimal characters | Length 64 chars | **PASS** |
+| **TC-46** | `SHA-256` | Verify hash integrity | Recomputed hash matches code hash | Perfect cryptographic match | **PASS** |
+| **TC-47** | Auth Guard | Guest requests `/admin/products` | Redirected to `/login` | HTTP 302 to `/login` | **PASS** |
+| **TC-48** | Auth Guard | Guest requests `/admin/batches` | Redirected to `/login` | HTTP 302 to `/login` | **PASS** |
+| **TC-49** | Auth Guard | Customer requests `/admin/products` | Redirected to `/customer/dashboard` with 403 flash | Access denied, redirected | **PASS** |
+| **TC-50** | Auth Guard | Customer requests `/admin/batches` | Redirected to `/customer/dashboard` with 403 flash | Access denied, redirected | **PASS** |
+| **TC-51** | Auth Guard | Admin requests `/admin/products` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-52** | Auth Guard | Admin requests `/admin/batches` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-53** | `CsrfMiddleware` | POST `/admin/products/create` without token | Request blocked (HTTP 302) | Blocked & redirected | **PASS** |
+| **TC-54** | `CsrfMiddleware` | POST `/admin/batches/create` without token | Request blocked (HTTP 302) | Blocked & redirected | **PASS** |
+| **TC-55** | `CsrfMiddleware` | POST `/admin/batches/create` with valid token | Request permitted to proceed | Allowed | **PASS** |
+| **TC-56** | Views | Render `admin/products/index` | Displays product table, SKU, Add button | Rendered cleanly | **PASS** |
+| **TC-57** | Views | Render `admin/products/form` | Displays SKU, Points, Name, CSRF inputs | Rendered cleanly | **PASS** |
+| **TC-58** | Views | Render `admin/batches/index` | Displays lot numbers, quantities, progress | Rendered cleanly | **PASS** |
+| **TC-59** | Views | Render `admin/batches/view` | Displays SHA-256 security notice & codes | Rendered cleanly | **PASS** |
+| **TC-60** | Views | Render `admin/batches/print_packaging` | Displays vector SVG QR and scratch panels | Rendered cleanly | **PASS** |
+| **TC-61** | Router | Customer requests protected Phase 3 route | Intercepted by middleware, redirects | Intercepted cleanly | **PASS** |
+| **TC-62** | Router | Admin requests protected Phase 3 route | Dispatches to controller handler (HTTP 200) | Handled cleanly | **PASS** |

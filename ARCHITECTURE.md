@@ -204,6 +204,17 @@ erDiagram
 - **`functions.php`**: Global helper functions:
   - `e($string)`: Safe HTML output escaping to prevent Cross-Site Scripting (XSS).
   - `url($path)`: Absolute URL generation aware of XAMPP subdirectories.
+  - `csrf_token()` / `csrf_field()`: CSRF token helpers.
+  - `auth($key)`: Authenticated user payload accessor.
+  - `old($key)`: Flash input preservation helper.
+
+### Business Services (`src/Services/`)
+- **`AuthService.php`**: Customer registration, validation, BCRYPT authentication, and session regeneration.
+- **`RateLimiterService.php`**: Database-backed lockout engine preventing brute-force login and claim attacks via `rate_limit_logs`.
+- **`ProductService.php`**: Product catalog CRUD, SKU validation, and availability toggles.
+- **`CodeGeneratorService.php`**: Cryptographic lot generator using CSPRNG (`random_bytes`), chunked multi-row insertions, and irreversible SHA-256 hash storage.
+- **`QrCodeService.php`**: Pure PHP QR Code Model 2 engine implementing Galois Field arithmetic, Reed-Solomon Error Correction, and crisp vector SVG generation without Composer dependencies.
+- **`AuditService.php`**: Administrative activity logging into `audit_logs`.
 
 ---
 

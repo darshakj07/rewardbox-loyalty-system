@@ -100,9 +100,13 @@
                     <div class="border rounded p-3 h-100 bg-light">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="fw-bold text-dark mb-0"><i class="bi bi-boxes text-primary me-2"></i>Products & Batches</h6>
-                            <span class="badge bg-primary-subtle text-primary border">Phase 4</span>
+                            <span class="badge bg-success-subtle text-success border">Active (Phase 3)</span>
                         </div>
-                        <p class="small text-muted mb-0">Manage manufacturing item catalogs, configure points per box, and generate CSPRNG code batches.</p>
+                        <p class="small text-muted mb-2">Manage manufacturing item catalogs, configure points per box, and generate CSPRNG code batches.</p>
+                        <div class="d-flex gap-2 mt-2">
+                            <a href="<?= url('/admin/products') ?>" class="btn btn-sm btn-outline-primary">Products</a>
+                            <a href="<?= url('/admin/batches') ?>" class="btn btn-sm btn-outline-primary">Batches</a>
+                        </div>
                     </div>
                 </div>
 
