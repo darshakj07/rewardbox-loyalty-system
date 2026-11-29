@@ -94,6 +94,18 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 - [x] Administrative audit logging (`AuditService`) on all product and batch operations
 - [x] Automated Phase 3 verification test suite with 26 assertions (`tests/test_phase3.php`)
 
+### Phase 4: Customer Code Claiming & Points Ledger Engine (Completed)
+- [x] Immutable double-entry points ledger (`PointsLedgerService`) with pessimistic row-level locking (`SELECT ... FOR UPDATE`)
+- [x] Customer code claiming engine (`CodeClaimService`) with constant-time SHA-256 hash lookup
+- [x] Anti-brute-force rate limiting (5 failed attempts per 15 min per IP / user)
+- [x] Strict double-claim prevention guaranteeing one-time redemption per manufactured box
+- [x] Box UID validation and two-factor physical packaging integrity check
+- [x] Public QR code deep link resolution (`/claim?box_uid=BOX-...`) with post-login session redirection
+- [x] Interactive customer claim portal with browser camera QR scanner (`views/customer/claim.php`)
+- [x] Customer points ledger history statement (`/customer/history`) with transaction type filters
+- [x] Upgraded customer dashboard with real-time balance and recent activity ledger
+- [x] Automated Phase 4 verification test suite with 27 assertions (`tests/test_phase4.php`)
+
 ---
 
 ## Prerequisites & Requirements
@@ -210,6 +222,8 @@ Once MariaDB and Apache are active:
 - **Sign In Page:** `http://localhost/rewardbox-loyalty-system/public/login`
 - **Customer Registration:** `http://localhost/rewardbox-loyalty-system/public/register`
 - **Customer Dashboard:** `http://localhost/rewardbox-loyalty-system/public/customer/dashboard` *(Protected)*
+- **Customer Claim Center:** `http://localhost/rewardbox-loyalty-system/public/claim` *(Protected)*
+- **Customer Points History:** `http://localhost/rewardbox-loyalty-system/public/customer/history` *(Protected)*
 - **Admin Console:** `http://localhost/rewardbox-loyalty-system/public/admin/dashboard` *(Protected)*
 - **Admin Products Catalog:** `http://localhost/rewardbox-loyalty-system/public/admin/products` *(Protected)*
 - **Admin Code Batches:** `http://localhost/rewardbox-loyalty-system/public/admin/batches` *(Protected)*
@@ -299,15 +313,27 @@ rewardbox-loyalty-system/
 │   ├── index.php            # Front controller (single entry point)
 │   └── uploads/             # User and reward assets (.gitkeep preserved)
 │
-└── tests/                   # Verification test scripts
-    └── test_phase1.php      # Phase 1 automated regression & component check
+└── tests/                   # Verification test suites
+    ├── test_phase1.php      # Phase 1 automated regression & component check (9 tests)
+    ├── test_phase2.php      # Phase 2 auth & security check (27 tests)
+    ├── test_phase3.php      # Phase 3 products, CSPRNG & QR check (26 tests)
+    └── test_phase4.php      # Phase 4 code claims & points ledger check (27 tests)
 ```
 
 ---
 
 ## Testing & Quality Assurance
 
-All architectural components in Phase 1 have been verified with automated checks. For full test case descriptions, edge-case evaluations, and reproduction steps, see [TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md).
+All architectural components in Phases 1, 2, 3, and 4 have been verified with automated checks (89 passing tests total). To run all test suites:
+
+```bash
+php tests/test_phase1.php
+php tests/test_phase2.php
+php tests/test_phase3.php
+php tests/test_phase4.php
+```
+
+For full test case descriptions, edge-case evaluations, and reproduction steps, see [TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md).
 
 ---
 

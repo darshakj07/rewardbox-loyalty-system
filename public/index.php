@@ -14,7 +14,9 @@ use RewardBox\Controllers\Admin\BatchController as AdminBatchController;
 use RewardBox\Controllers\Admin\DashboardController as AdminDashboardController;
 use RewardBox\Controllers\Admin\ProductController as AdminProductController;
 use RewardBox\Controllers\AuthController;
+use RewardBox\Controllers\Customer\ClaimController;
 use RewardBox\Controllers\Customer\DashboardController as CustomerDashboardController;
+use RewardBox\Controllers\Customer\HistoryController;
 use RewardBox\Core\Config;
 use RewardBox\Core\Database;
 use RewardBox\Core\Request;
@@ -86,7 +88,7 @@ $router->get('/api/health', function (Request $req) {
         'app' => [
             'name'        => Config::get('app.name', 'RewardBox'),
             'environment' => Config::get('app.env', 'development'),
-            'version'     => '1.2.0-phase3',
+            'version'     => '1.3.0-phase4',
         ],
         'runtime' => [
             'php_version' => PHP_VERSION,
@@ -117,9 +119,12 @@ $router->post('/logout', [AuthController::class, 'logout'], [CsrfMiddleware::cla
 $router->get('/logout', [AuthController::class, 'logout']);
 
 /**
- * Customer Routes (Phase 2)
+ * Customer Routes (Phase 2 & Phase 4)
  */
 $router->get('/customer/dashboard', [CustomerDashboardController::class, 'index'], [AuthMiddleware::customer()]);
+$router->get('/claim', [ClaimController::class, 'showClaim'], [AuthMiddleware::customer()]);
+$router->post('/claim', [ClaimController::class, 'processClaim'], [AuthMiddleware::customer(), CsrfMiddleware::class]);
+$router->get('/customer/history', [HistoryController::class, 'index'], [AuthMiddleware::customer()]);
 
 /**
  * Admin Routes: Dashboard (Phase 2)

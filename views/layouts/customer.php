@@ -55,13 +55,18 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 5">
-                            <i class="bi bi-qr-code-scan me-1"></i>Claim Points <span class="badge bg-light text-muted border">Phase 5</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'claim' ? 'active fw-bold text-primary' : '' ?>" href="<?= url('/claim') ?>">
+                            <i class="bi bi-qr-code-scan me-1"></i>Claim Points
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 6">
-                            <i class="bi bi-gift me-1"></i>Rewards Store <span class="badge bg-light text-muted border">Phase 6</span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'history' ? 'active fw-bold text-primary' : '' ?>" href="<?= url('/customer/history') ?>">
+                            <i class="bi bi-clock-history me-1"></i>Points History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link text-muted" title="Coming in Phase 5">
+                            <i class="bi bi-gift me-1"></i>Rewards Store <span class="badge bg-light text-muted border">Phase 5</span>
                         </span>
                     </li>
                 </ul>

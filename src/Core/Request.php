@@ -111,4 +111,26 @@ class Request
     {
         return array_merge($this->get, $this->post);
     }
+
+    /**
+     * Retrieve client IP address.
+     */
+    public function getIp(): string
+    {
+        $ip = $this->server['HTTP_X_FORWARDED_FOR'] ?? $this->server['REMOTE_ADDR'] ?? '127.0.0.1';
+        if (str_contains($ip, ',')) {
+            $parts = explode(',', $ip);
+            $ip = trim($parts[0]);
+        }
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '127.0.0.1';
+    }
+
+    /**
+     * Retrieve a request header.
+     */
+    public function header(string $name, ?string $default = null): ?string
+    {
+        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+        return $this->server[$key] ?? $default;
+    }
 }

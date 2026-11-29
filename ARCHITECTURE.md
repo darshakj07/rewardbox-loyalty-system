@@ -215,6 +215,8 @@ erDiagram
 - **`CodeGeneratorService.php`**: Cryptographic lot generator using CSPRNG (`random_bytes`), chunked multi-row insertions, and irreversible SHA-256 hash storage.
 - **`QrCodeService.php`**: Pure PHP QR Code Model 2 engine implementing Galois Field arithmetic, Reed-Solomon Error Correction, and crisp vector SVG generation without Composer dependencies.
 - **`AuditService.php`**: Administrative activity logging into `audit_logs`.
+- **`PointsLedgerService.php`**: Immutable double-entry points ledger ensuring cryptographic auditability and atomic balance synchronization via pessimistic row-level locking (`SELECT ... FOR UPDATE`).
+- **`CodeClaimService.php`**: Product code claim engine enforcing SHA-256 constant-time hash matching, double-claim prevention, box UID verification, and anti-brute-force defense.
 
 ---
 

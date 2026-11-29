@@ -251,3 +251,56 @@ All Phase 3 components verified successfully.
 | **TC-60** | Views | Render `admin/batches/print_packaging` | Displays vector SVG QR and scratch panels | Rendered cleanly | **PASS** |
 | **TC-61** | Router | Customer requests protected Phase 3 route | Intercepted by middleware, redirects | Intercepted cleanly | **PASS** |
 | **TC-62** | Router | Admin requests protected Phase 3 route | Dispatches to controller handler (HTTP 200) | Handled cleanly | **PASS** |
+
+---
+
+## 4. Phase 4 Automated Test Suite Execution
+
+Executed via `php tests/test_phase4.php`.
+
+### Code Normalization & Formatting
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-63** | `CodeClaimService` | Standard `RB-4A63-3F0F-4B82` format | Remains identical | Format preserved | **PASS** |
+| **TC-64** | `CodeClaimService` | Lowercase `rb-4a63-3f0f-4b82` input | Converted to uppercase canonical | Formatted to canonical | **PASS** |
+| **TC-65** | `CodeClaimService` | 12 hex chars without `RB-` prefix | Normalized to `RB-XXXX-XXXX-XXXX` | Formatted to canonical | **PASS** |
+| **TC-66** | `CodeClaimService` | Input without hyphens (`RB4A633F0F4B82`) | Normalized to `RB-XXXX-XXXX-XXXX` | Formatted to canonical | **PASS** |
+| **TC-67** | `CodeClaimService` | Input with leading/trailing whitespace | Trimmed and normalized | Formatted to canonical | **PASS** |
+
+### Points Ledger Specifications & Constraints
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-68** | `PointsLedgerService`| Verify `TYPE_EARNED_CLAIM` constant | Equals `'earned_claim'` | Constant verified | **PASS** |
+| **TC-69** | `PointsLedgerService`| Verify `TYPE_REDEEMED_HOLD` constant | Equals `'redeemed_hold'` | Constant verified | **PASS** |
+| **TC-70** | `PointsLedgerService`| Verify `TYPE_REDEEMED_FULFILL` constant | Equals `'redeemed_fulfill'` | Constant verified | **PASS** |
+| **TC-71** | `PointsLedgerService`| Verify `TYPE_REDEEMED_REFUND` constant | Equals `'redeemed_refund'` | Constant verified | **PASS** |
+| **TC-72** | `PointsLedgerService`| Verify `TYPE_ADMIN_ADJUST` constant | Equals `'admin_adjustment'` | Constant verified | **PASS** |
+| **TC-73** | `PointsLedgerService`| Record transaction with invalid type | Throws `RuntimeException` | Caught `RuntimeException` | **PASS** |
+| **TC-74** | `PointsLedgerService`| Record transaction with invalid ref_type | Throws `RuntimeException` | Caught `RuntimeException` | **PASS** |
+
+### Access Control & Deep-Linking
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-75** | `AuthMiddleware` | Guest requests `GET /claim?box_uid=...` | Redirected to `/login` (302) | Redirected cleanly | **PASS** |
+| **TC-76** | `Session` | Guest deep link preservation | `intended_url` saved in session | Preserved in session | **PASS** |
+| **TC-77** | `AuthMiddleware` | Admin requests customer `GET /claim` | Redirected to `/admin/dashboard` | Redirected cleanly | **PASS** |
+| **TC-78** | `AuthMiddleware` | Customer requests `GET /claim` | Access granted (returns `null`) | Permitted | **PASS** |
+
+### View Renderings
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-79** | Views | Render `customer/claim` with box preview | Renders verified box header and UID | Rendered cleanly | **PASS** |
+| **TC-80** | Views | Render `customer/claim` secret code input | Renders monospaced input styling | Rendered cleanly | **PASS** |
+| **TC-81** | Views | Render camera QR scanner modal | Renders scanner modal & camera button | Rendered cleanly | **PASS** |
+| **TC-82** | Views | Render CSRF token in claim form | Hidden CSRF token field present | Field present | **PASS** |
+| **TC-83** | Views | Render celebration state | Displays points earned banner & balance | Rendered cleanly | **PASS** |
+| **TC-84** | Views | Render `customer/history` metrics | Renders available balance & earned cards | Rendered cleanly | **PASS** |
+| **TC-85** | Views | Render `customer/history` table row | Renders ledger row with points delta | Rendered cleanly | **PASS** |
+| **TC-86** | Views | Render `customer/dashboard` balance | Renders live points balance & name | Rendered cleanly | **PASS** |
+| **TC-87** | Views | Render `customer/dashboard` activity | Renders recent activity table & claim link | Rendered cleanly | **PASS** |
+
+### Routing Dispatch
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-88** | Router | Customer requests `GET /claim` | Dispatches to `ClaimController` (200) | Handled cleanly | **PASS** |
+| **TC-89** | Router | Customer requests `GET /customer/history`| Dispatches to `HistoryController` (200)| Handled cleanly | **PASS** |
