@@ -10,7 +10,7 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 
 - [Features Overview](#features-overview)
 - [Technology Stack](#technology-stack)
-- [Phase 1 Current Status](#phase-1-current-status)
+- [Phase Implementation Status (Phases 1–6 Completed)](#phase-implementation-status)
 - [Prerequisites & Requirements](#prerequisites--requirements)
 - [Installation & Setup Instructions](#installation--setup-instructions)
   - [Step 1: Clone or Place in XAMPP](#step-1-clone-or-place-in-xampp)
@@ -27,23 +27,24 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 
 ## Features Overview
 
-### Customer Experience (Planned for Phases 3–6)
-- **Account Registration & Login:** Secure authentication with session hardening.
-- **Points Balance Card:** Live points balance backed by an immutable ledger.
+### Customer Experience
+- **Account Registration & Login:** Secure authentication with BCRYPT hashing and session hardening.
+- **Points Balance Card:** Live points balance backed by an immutable double-entry ledger.
 - **Two-Factor Packaging Claim Flow:**
-  - Exterior QR code directs user directly to the claim page.
-  - Concealed scratch-off code inside the box is submitted for validation.
-- **Points Earning History:** Traceable credit logs for every box claimed.
-- **Reward Catalog:** Browse available merchandise and digital vouchers with live stock status.
+  - Exterior QR code directs user directly to the claim page (`/claim?box_uid=...`).
+  - Concealed scratch-off code inside the box (`RB-XXXX-XXXX-XXXX`) is submitted for validation.
+  - Built-in camera QR scanner utilizing browser `navigator.mediaDevices.getUserMedia`.
+- **Points Earning History:** Complete audit trail of all transactions and points delta.
+- **Rewards Catalog:** Browse available merchandise and vouchers with live stock status and affordability calculations.
 - **Redemption Request Tracker:** Real-time multi-stage status tracking (`pending`, `approved`, `rejected`, `fulfilled`).
 
-### Factory Owner / Admin Portal (Planned for Phases 4–7)
-- **Executive Analytics Dashboard:** Chart.js visualizations for claims over time, active customers, and reward redemptions.
+### Factory Owner / Admin Portal
+- **Executive Analytics Dashboard:** Chart.js visualizations for 7-day claims, redemptions, and points velocity.
 - **Product Management:** Manage manufacturing items, SKUs, and points-per-box allocations.
-- **Cryptographic Batch Code Generator:** Generate bulk CSPRNG claim codes, compute SHA-256 hashes, and export print-ready CSVs and packaging QR codes.
-- **Redemption Lifecycle Management:** Review, hold points, approve, reject with refund, or mark fulfilled.
-- **Fraud Prevention & Security Monitor:** Track failed claim attempts, rate-limited IPs, and suspicious activity.
-- **Audit Logs:** Immutable audit trail of administrative modifications.
+- **Cryptographic Batch Code Generator:** Generate bulk CSPRNG claim codes, store irreversible SHA-256 hashes, and export print-ready CSVs and packaging QR codes.
+- **Redemption Lifecycle Management:** Review, approve, reject with automatic points refund and inventory restock, or mark fulfilled.
+- **Fraud Prevention & Security Monitor:** Track failed claim attempts, rate-limited IPs, and suspicious burst activity.
+- **Audit Logs:** Immutable audit trail of administrative modifications with JSON payload inspection.
 
 ---
 
@@ -54,13 +55,13 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 - **Frontend:** HTML5, CSS3, JavaScript (ES6+)
 - **UI Framework:** Bootstrap 5.3 (Responsive desktop, tablet, and mobile)
 - **Local Development Environment:** XAMPP (Apache + MariaDB)
-- **Data Visualizations:** Chart.js (Phase 7)
-- **QR Codes:** Embedded lightweight PHP QR generation (Phase 4)
+- **Data Visualizations:** Chart.js 4.4+
+- **QR Codes:** Embedded pure PHP Vector SVG QR engine (no external libraries)
 - **Version Control:** Git & GitHub
 
 ---
 
-## Phase Status
+## Phase Implementation Status
 
 ### Phase 1: Project Skeleton & Foundation (Completed)
 - [x] Initialized Git repository and set up `.gitignore`
