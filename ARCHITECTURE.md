@@ -219,6 +219,8 @@ erDiagram
 - **`CodeClaimService.php`**: Product code claim engine enforcing SHA-256 constant-time hash matching, double-claim prevention, box UID verification, and anti-brute-force defense.
 - **`RewardService.php`**: Reward catalog CRUD, inventory stock level management, and customer store querying with affordability computations.
 - **`RedemptionService.php`**: End-to-end reward redemption lifecycle orchestrator with atomic point reservation (`redeemed_hold`), stock row locking, unique voucher codes (`RDM-XXXX-XXXX`), and idempotent points refund & restock on rejection.
+- **`AnalyticsService.php`**: Business intelligence aggregates, operational KPIs, time-series trend generation for Chart.js, and product demand metrics.
+- **`FraudMonitoringService.php`**: Security surveillance engine auditing rate limit logs, anomalous velocity bursts, and administrative IP lockout management.
 
 ---
 

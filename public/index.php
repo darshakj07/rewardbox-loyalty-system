@@ -10,8 +10,10 @@ declare(strict_types=1);
 // 1. Bootstrap the application (Autoloader, Constants, Helpers, Env, Session)
 require_once __DIR__ . '/../src/bootstrap.php';
 
+use RewardBox\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use RewardBox\Controllers\Admin\BatchController as AdminBatchController;
 use RewardBox\Controllers\Admin\DashboardController as AdminDashboardController;
+use RewardBox\Controllers\Admin\FraudController as AdminFraudController;
 use RewardBox\Controllers\Admin\ProductController as AdminProductController;
 use RewardBox\Controllers\Admin\RedemptionController as AdminRedemptionController;
 use RewardBox\Controllers\Admin\RewardController as AdminRewardController;
@@ -92,7 +94,7 @@ $router->get('/api/health', function (Request $req) {
         'app' => [
             'name'        => Config::get('app.name', 'RewardBox'),
             'environment' => Config::get('app.env', 'development'),
-            'version'     => '1.4.0-phase5',
+            'version'     => '1.5.0-phase6',
         ],
         'runtime' => [
             'php_version' => PHP_VERSION,
@@ -175,6 +177,13 @@ $router->post('/admin/rewards/toggle-status', [AdminRewardController::class, 'to
 $router->get('/admin/redemptions', [AdminRedemptionController::class, 'index'], [AuthMiddleware::admin()]);
 $router->get('/admin/redemptions/view', [AdminRedemptionController::class, 'view'], [AuthMiddleware::admin()]);
 $router->post('/admin/redemptions/update-status', [AdminRedemptionController::class, 'updateStatus'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+
+/**
+ * Admin Routes: Fraud Monitoring & Audit Logs (Phase 6)
+ */
+$router->get('/admin/fraud', [AdminFraudController::class, 'index'], [AuthMiddleware::admin()]);
+$router->post('/admin/fraud/unblock', [AdminFraudController::class, 'unblock'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->get('/admin/audit-logs', [AdminAuditLogController::class, 'index'], [AuthMiddleware::admin()]);
 
 // =====================================================================
 // 4. Dispatch the Request and send the Response

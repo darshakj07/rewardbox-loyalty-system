@@ -356,3 +356,46 @@ Executed via `php tests/test_phase5.php`.
 | **TC-113**| Router | Customer requests `GET /customer/redemptions` | Dispatches to `RedemptionHistoryController` (200) | Handled cleanly | **PASS** |
 | **TC-114**| Router | Admin requests `GET /admin/rewards` | Dispatches to `RewardController` (200) | Handled cleanly | **PASS** |
 | **TC-115**| Router | Admin requests `GET /admin/redemptions` | Dispatches to `RedemptionController` (200) | Handled cleanly | **PASS** |
+
+---
+
+## 6. Phase 6 Automated Test Suite Execution
+
+Executed via `php tests/test_phase6.php`.
+
+### Analytics Service Data Contracts
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-116**| `AnalyticsService` | KPI structure contract | Contains all business metrics | Verified all keys | **PASS** |
+| **TC-117**| `AnalyticsService` | 7-day trend label series | Exactly 7 chronological dates | 7 dates present | **PASS** |
+| **TC-118**| `AnalyticsService` | Activity time-series | Claims & redemptions series match | Equal length arrays | **PASS** |
+| **TC-119**| `AnalyticsService` | Points velocity series | Points earned & spent series match | Equal length arrays | **PASS** |
+
+### Access Control & Security Middleware
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-120**| `AuthMiddleware` | Guest requests `GET /admin/fraud` | Redirected to `/login` (302) | Redirected cleanly | **PASS** |
+| **TC-121**| `AuthMiddleware` | Guest requests `GET /admin/audit-logs` | Redirected to `/login` (302) | Redirected cleanly | **PASS** |
+| **TC-122**| `AuthMiddleware` | Customer requests `GET /admin/fraud` | Redirected to `/customer/dashboard` | Redirected cleanly | **PASS** |
+| **TC-123**| `AuthMiddleware` | Customer requests `GET /admin/audit-logs` | Redirected to `/customer/dashboard` | Redirected cleanly | **PASS** |
+| **TC-124**| `AuthMiddleware` | Admin requests `GET /admin/fraud` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-125**| `AuthMiddleware` | Admin requests `GET /admin/audit-logs` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-126**| `CsrfMiddleware` | POST `/admin/fraud/unblock` without token | Blocked and redirected (302) | Blocked cleanly | **PASS** |
+| **TC-127**| `CsrfMiddleware` | POST `/admin/fraud/unblock` with valid token | Request permitted to proceed | Allowed | **PASS** |
+
+### View Renderings
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-128**| Views | Render `admin/dashboard` KPIs | Displays customers, claim rate, points | Rendered cleanly | **PASS** |
+| **TC-129**| Views | Render `admin/dashboard` charts | Canvas elements for Chart.js present | Canvases rendered | **PASS** |
+| **TC-130**| Views | Render `admin/dashboard` top products | League table with SKU & points rendered | Rendered cleanly | **PASS** |
+| **TC-131**| Views | Render `admin/fraud/index` blocked IPs | Displays blocked list & unblock button | Rendered cleanly | **PASS** |
+| **TC-132**| Views | Render `admin/fraud/index` velocity | Anomalous claim burst badge rendered | Rendered cleanly | **PASS** |
+| **TC-133**| Views | Render `admin/audit/index` event row | Displays action, entity badge, user info | Rendered cleanly | **PASS** |
+| **TC-134**| Views | Render `admin/audit/index` JSON viewer | Interactive payload viewer present | Rendered cleanly | **PASS** |
+
+### Routing Dispatch
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-135**| Router | Admin requests `GET /admin/fraud` | Dispatches to `FraudController` (200) | Handled cleanly | **PASS** |
+| **TC-136**| Router | Admin requests `GET /admin/audit-logs` | Dispatches to `AuditLogController` (200) | Handled cleanly | **PASS** |

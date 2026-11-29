@@ -116,6 +116,15 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 - [x] Customer redemption history and status tracking portal (`/customer/redemptions`)
 - [x] Automated Phase 5 verification test suite with 26 assertions (`tests/test_phase5.php`)
 
+### Phase 6: Fraud Prevention, Admin Analytics & Chart.js Visualizations (Completed)
+- [x] Executive factory loyalty analytics dashboard with operational KPIs (Customers, Claims, Circulation, Rates)
+- [x] Time-series Chart.js trend visualizations (Claims vs Redemptions & Points Velocity)
+- [x] Top Claimed Products league table by customer demand and points distributed
+- [x] Real-time Fraud Monitoring console (`/admin/fraud`) tracking blocked IPs, failed claim bursts, and lockout logs
+- [x] Administrative manual unblock capability with CSRF protection and audit logging
+- [x] Searchable, filterable audit log viewer (`/admin/audit-logs`) with JSON payload inspector
+- [x] Automated Phase 6 verification test suite with 21 assertions (`tests/test_phase6.php`)
+
 ---
 
 ## Prerequisites & Requirements
@@ -241,6 +250,8 @@ Once MariaDB and Apache are active:
 - **Admin Code Batches:** `http://localhost/rewardbox-loyalty-system/public/admin/batches` *(Protected)*
 - **Admin Rewards Catalog:** `http://localhost/rewardbox-loyalty-system/public/admin/rewards` *(Protected)*
 - **Admin Customer Redemptions:** `http://localhost/rewardbox-loyalty-system/public/admin/redemptions` *(Protected)*
+- **Admin Fraud & Security Monitor:** `http://localhost/rewardbox-loyalty-system/public/admin/fraud` *(Protected)*
+- **Admin System Audit Logs:** `http://localhost/rewardbox-loyalty-system/public/admin/audit-logs` *(Protected)*
 
 ---
 
@@ -332,14 +343,15 @@ rewardbox-loyalty-system/
     ├── test_phase2.php      # Phase 2 auth & security check (27 tests)
     ├── test_phase3.php      # Phase 3 products, CSPRNG & QR check (26 tests)
     ├── test_phase4.php      # Phase 4 code claims & points ledger check (27 tests)
-    └── test_phase5.php      # Phase 5 rewards catalogue & redemptions check (26 tests)
+    ├── test_phase5.php      # Phase 5 rewards catalogue & redemptions check (26 tests)
+    └── test_phase6.php      # Phase 6 analytics, fraud monitor & audit check (21 tests)
 ```
 
 ---
 
 ## Testing & Quality Assurance
 
-All architectural components in Phases 1, 2, 3, 4, and 5 have been verified with automated checks (115 passing tests total). To run all test suites:
+All architectural components in Phases 1, 2, 3, 4, 5, and 6 have been verified with automated checks (136 passing tests total). To run all test suites:
 
 ```bash
 php tests/test_phase1.php
@@ -347,6 +359,7 @@ php tests/test_phase2.php
 php tests/test_phase3.php
 php tests/test_phase4.php
 php tests/test_phase5.php
+php tests/test_phase6.php
 ```
 
 For full test case descriptions, edge-case evaluations, and reproduction steps, see [TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md).

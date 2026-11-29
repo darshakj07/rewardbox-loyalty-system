@@ -89,14 +89,14 @@
                 <div class="mb-2 px-2 text-uppercase text-secondary fw-bold" style="font-size: 0.7rem;">Security & Logs</div>
                 <ul class="nav flex-column">
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 7">
-                            <i class="bi bi-shield-exclamation me-2"></i>Fraud Monitor <span class="badge bg-dark-subtle text-muted float-end">Phase 7</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'fraud' ? 'active' : '' ?>" href="<?= url('/admin/fraud') ?>">
+                            <i class="bi bi-shield-exclamation me-2"></i>Fraud Monitor
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 7">
-                            <i class="bi bi-journal-text me-2"></i>Audit Logs <span class="badge bg-dark-subtle text-muted float-end">Phase 7</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'audit' ? 'active' : '' ?>" href="<?= url('/admin/audit-logs') ?>">
+                            <i class="bi bi-journal-text me-2"></i>Audit Logs
+                        </a>
                     </li>
                     <li class="nav-item mt-3">
                         <a class="nav-link text-info" href="<?= url('/health') ?>" target="_blank">
