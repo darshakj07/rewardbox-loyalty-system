@@ -182,3 +182,15 @@ This document provides a transparent and verifiable record of meaningful AI inte
      ```
   2. Moved live database-dependent rate limiting assertions in `tests/test_phase4.php` inside the `if ($dbCheck['connected'])` block, matching the established pattern in `test_phase2.php` and `test_phase3.php`.
 - **Verification:** Re-running all four test suites (`tests/test_phase1.php` through `tests/test_phase4.php`) executed with 89 passing checks and zero warnings or errors.
+
+---
+
+### Interaction 14: Phase 5 Rewards Catalogue, Atomic Point Reservation & Idempotent Refunds
+- **Context:** In physical rewards loyalty systems, customers redeem points for finite physical stock. If a customer places an order while stock is 1, a concurrent request could cause negative inventory or overspending. Furthermore, if an administrator rejects an order, the system must restore points and stock without risking double-refunds under repeated status updates.
+- **Architectural Solution:**
+  1. `RedemptionService::createRedemption()` acquires pessimistic row-level locks on both `users` and `rewards` tables (`SELECT ... FOR UPDATE`) inside an explicit transaction.
+  2. If stock is 0 or user balance is less than `points_required`, the transaction is rolled back immediately with specific user feedback.
+  3. Point deductions are committed under ledger transaction type `redeemed_hold` with `reference_type = 'redemptions'` and `reference_id = $redemptionId`.
+  4. In `RedemptionService::updateStatus()`, transitioning an order to `rejected` checks whether an entry with `transaction_type = 'redeemed_refund'` already exists in `points_ledger` for that redemption ID. Only if no refund has yet been processed does it credit points back to the user and increment stock by 1.
+  5. Repeated administrative updates to `rejected` (or accidental double-clicks) are completely idempotent and strictly prevent duplicate refunds.
+- **Verification:** Tested in `tests/test_phase5.php` across 26 test assertions, bringing the total verified suite to 115 passing tests across all phases.

@@ -13,10 +13,14 @@ require_once __DIR__ . '/../src/bootstrap.php';
 use RewardBox\Controllers\Admin\BatchController as AdminBatchController;
 use RewardBox\Controllers\Admin\DashboardController as AdminDashboardController;
 use RewardBox\Controllers\Admin\ProductController as AdminProductController;
+use RewardBox\Controllers\Admin\RedemptionController as AdminRedemptionController;
+use RewardBox\Controllers\Admin\RewardController as AdminRewardController;
 use RewardBox\Controllers\AuthController;
 use RewardBox\Controllers\Customer\ClaimController;
 use RewardBox\Controllers\Customer\DashboardController as CustomerDashboardController;
 use RewardBox\Controllers\Customer\HistoryController;
+use RewardBox\Controllers\Customer\RedemptionHistoryController as CustomerRedemptionController;
+use RewardBox\Controllers\Customer\StoreController as CustomerStoreController;
 use RewardBox\Core\Config;
 use RewardBox\Core\Database;
 use RewardBox\Core\Request;
@@ -88,7 +92,7 @@ $router->get('/api/health', function (Request $req) {
         'app' => [
             'name'        => Config::get('app.name', 'RewardBox'),
             'environment' => Config::get('app.env', 'development'),
-            'version'     => '1.3.0-phase4',
+            'version'     => '1.4.0-phase5',
         ],
         'runtime' => [
             'php_version' => PHP_VERSION,
@@ -119,12 +123,15 @@ $router->post('/logout', [AuthController::class, 'logout'], [CsrfMiddleware::cla
 $router->get('/logout', [AuthController::class, 'logout']);
 
 /**
- * Customer Routes (Phase 2 & Phase 4)
+ * Customer Routes (Phase 2, 4, 5)
  */
 $router->get('/customer/dashboard', [CustomerDashboardController::class, 'index'], [AuthMiddleware::customer()]);
 $router->get('/claim', [ClaimController::class, 'showClaim'], [AuthMiddleware::customer()]);
 $router->post('/claim', [ClaimController::class, 'processClaim'], [AuthMiddleware::customer(), CsrfMiddleware::class]);
 $router->get('/customer/history', [HistoryController::class, 'index'], [AuthMiddleware::customer()]);
+$router->get('/rewards', [CustomerStoreController::class, 'index'], [AuthMiddleware::customer()]);
+$router->post('/rewards/redeem', [CustomerStoreController::class, 'redeem'], [AuthMiddleware::customer(), CsrfMiddleware::class]);
+$router->get('/customer/redemptions', [CustomerRedemptionController::class, 'index'], [AuthMiddleware::customer()]);
 
 /**
  * Admin Routes: Dashboard (Phase 2)
@@ -151,6 +158,23 @@ $router->get('/admin/batches/view', [AdminBatchController::class, 'view'], [Auth
 $router->get('/admin/batches/export', [AdminBatchController::class, 'export'], [AuthMiddleware::admin()]);
 $router->get('/admin/batches/download-csv', [AdminBatchController::class, 'downloadCsv'], [AuthMiddleware::admin()]);
 $router->get('/admin/batches/print-packaging', [AdminBatchController::class, 'printPackaging'], [AuthMiddleware::admin()]);
+
+/**
+ * Admin Routes: Rewards Catalog Management (Phase 5)
+ */
+$router->get('/admin/rewards', [AdminRewardController::class, 'index'], [AuthMiddleware::admin()]);
+$router->get('/admin/rewards/create', [AdminRewardController::class, 'create'], [AuthMiddleware::admin()]);
+$router->post('/admin/rewards/create', [AdminRewardController::class, 'store'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->get('/admin/rewards/edit', [AdminRewardController::class, 'edit'], [AuthMiddleware::admin()]);
+$router->post('/admin/rewards/edit', [AdminRewardController::class, 'update'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+$router->post('/admin/rewards/toggle-status', [AdminRewardController::class, 'toggleStatus'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
+
+/**
+ * Admin Routes: Redemptions Management (Phase 5)
+ */
+$router->get('/admin/redemptions', [AdminRedemptionController::class, 'index'], [AuthMiddleware::admin()]);
+$router->get('/admin/redemptions/view', [AdminRedemptionController::class, 'view'], [AuthMiddleware::admin()]);
+$router->post('/admin/redemptions/update-status', [AdminRedemptionController::class, 'updateStatus'], [AuthMiddleware::admin(), CsrfMiddleware::class]);
 
 // =====================================================================
 // 4. Dispatch the Request and send the Response

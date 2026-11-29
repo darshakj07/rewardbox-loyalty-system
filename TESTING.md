@@ -304,3 +304,55 @@ Executed via `php tests/test_phase4.php`.
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **TC-88** | Router | Customer requests `GET /claim` | Dispatches to `ClaimController` (200) | Handled cleanly | **PASS** |
 | **TC-89** | Router | Customer requests `GET /customer/history`| Dispatches to `HistoryController` (200)| Handled cleanly | **PASS** |
+
+---
+
+## 5. Phase 5 Automated Test Suite Execution
+
+Executed via `php tests/test_phase5.php`.
+
+### Reward Catalog Validation & Logic
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-90** | `RewardService` | Empty reward item name | Rejected with validation error | Error returned | **PASS** |
+| **TC-91** | `RewardService` | Zero or negative points required | Rejected with validation error | Error returned | **PASS** |
+| **TC-92** | `RewardService` | Negative stock quantity | Rejected with validation error | Error returned | **PASS** |
+| **TC-93** | `RewardService` | Valid reward data payload | Accepted with no errors | Validated cleanly | **PASS** |
+
+### Voucher Code Generation & Affordability Computations
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-94** | `RedemptionService` | 50 generated voucher codes | 100% unique | 100% unique | **PASS** |
+| **TC-95** | `RedemptionService` | Voucher format check | Matches `RDM-XXXX-XXXX` | Format verified | **PASS** |
+| **TC-96** | Store Catalog | Affordable item (`points_required <= balance`)| `can_afford = true` | Flagged true | **PASS** |
+| **TC-97** | Store Catalog | Unaffordable item (`points_required > balance`)| `can_afford = false` | Flagged false | **PASS** |
+| **TC-98** | Store Catalog | Zero stock item | `in_stock = false` | Flagged false | **PASS** |
+
+### Access Control & Security Middleware
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-99** | `AuthMiddleware` | Guest requests `GET /rewards` | Redirected to `/login` (302) | Redirected cleanly | **PASS** |
+| **TC-100**| `AuthMiddleware` | Customer requests `GET /admin/rewards` | Redirected to `/customer/dashboard` | Redirected cleanly | **PASS** |
+| **TC-101**| `AuthMiddleware` | Customer requests `GET /admin/redemptions` | Redirected to `/customer/dashboard` | Redirected cleanly | **PASS** |
+| **TC-102**| `AuthMiddleware` | Admin requests `GET /admin/rewards` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-103**| `AuthMiddleware` | Customer requests `GET /rewards` | Access granted (returns `null`) | Permitted | **PASS** |
+| **TC-104**| `CsrfMiddleware` | POST `/admin/rewards/create` without token | Blocked and redirected (302) | Blocked cleanly | **PASS** |
+| **TC-105**| `CsrfMiddleware` | POST `/admin/rewards/create` with valid token | Request permitted to proceed | Allowed | **PASS** |
+
+### View Renderings
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-106**| Views | Render `admin/rewards/index` | Displays reward table, points, stock, Add button | Rendered cleanly | **PASS** |
+| **TC-107**| Views | Render `admin/rewards/form` | Displays form fields, points cost, CSRF token | Rendered cleanly | **PASS** |
+| **TC-108**| Views | Render `admin/redemptions/index` | Displays redemptions table, vouchers, filters | Rendered cleanly | **PASS** |
+| **TC-109**| Views | Render `admin/redemptions/view` | Displays order info, address, status select | Rendered cleanly | **PASS** |
+| **TC-110**| Views | Render `customer/store/index` | Displays balance pill, reward cards, redeem modal | Rendered cleanly | **PASS** |
+| **TC-111**| Views | Render `customer/redemptions/index` | Displays voucher code, points spent, badges | Rendered cleanly | **PASS** |
+
+### Routing Dispatch
+| Test ID | Module | Scenario | Expected Behavior | Actual Behavior | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-112**| Router | Customer requests `GET /rewards` | Dispatches to `StoreController` (200) | Handled cleanly | **PASS** |
+| **TC-113**| Router | Customer requests `GET /customer/redemptions` | Dispatches to `RedemptionHistoryController` (200) | Handled cleanly | **PASS** |
+| **TC-114**| Router | Admin requests `GET /admin/rewards` | Dispatches to `RewardController` (200) | Handled cleanly | **PASS** |
+| **TC-115**| Router | Admin requests `GET /admin/redemptions` | Dispatches to `RedemptionController` (200) | Handled cleanly | **PASS** |

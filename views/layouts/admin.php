@@ -75,14 +75,14 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 6">
-                            <i class="bi bi-gift me-2"></i>Rewards Catalog <span class="badge bg-dark-subtle text-muted float-end">Phase 6</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'rewards' ? 'active' : '' ?>" href="<?= url('/admin/rewards') ?>">
+                            <i class="bi bi-gift me-2"></i>Rewards Catalog
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 6">
-                            <i class="bi bi-inbox me-2"></i>Redemptions <span class="badge bg-dark-subtle text-muted float-end">Phase 6</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'redemptions' ? 'active' : '' ?>" href="<?= url('/admin/redemptions') ?>">
+                            <i class="bi bi-inbox me-2"></i>Redemptions
+                        </a>
                     </li>
                 </ul>
 

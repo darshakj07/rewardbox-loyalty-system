@@ -106,6 +106,16 @@ This project is built using **Pure Core PHP 8.2+** and **MariaDB / MySQL**, with
 - [x] Upgraded customer dashboard with real-time balance and recent activity ledger
 - [x] Automated Phase 4 verification test suite with 27 assertions (`tests/test_phase4.php`)
 
+### Phase 5: Rewards Catalogue & Redemption System (Completed)
+- [x] Admin reward CRUD, stock management, points cost, and activation/deactivation (`RewardService`)
+- [x] Customer rewards store (`/rewards`) with affordability computations and points filters
+- [x] Redemption request engine with unique voucher code generation (`RDM-XXXX-XXXX`)
+- [x] Atomic point reservation (`redeemed_hold`) and stock reservation using pessimistic row-level locking
+- [x] Admin redemption management console (`/admin/redemptions`) with status transitions (pending, approved, fulfilled, rejected)
+- [x] Idempotent points refund (`redeemed_refund`) and inventory restock upon order rejection
+- [x] Customer redemption history and status tracking portal (`/customer/redemptions`)
+- [x] Automated Phase 5 verification test suite with 26 assertions (`tests/test_phase5.php`)
+
 ---
 
 ## Prerequisites & Requirements
@@ -224,9 +234,13 @@ Once MariaDB and Apache are active:
 - **Customer Dashboard:** `http://localhost/rewardbox-loyalty-system/public/customer/dashboard` *(Protected)*
 - **Customer Claim Center:** `http://localhost/rewardbox-loyalty-system/public/claim` *(Protected)*
 - **Customer Points History:** `http://localhost/rewardbox-loyalty-system/public/customer/history` *(Protected)*
+- **Customer Rewards Store:** `http://localhost/rewardbox-loyalty-system/public/rewards` *(Protected)*
+- **Customer Redemptions:** `http://localhost/rewardbox-loyalty-system/public/customer/redemptions` *(Protected)*
 - **Admin Console:** `http://localhost/rewardbox-loyalty-system/public/admin/dashboard` *(Protected)*
 - **Admin Products Catalog:** `http://localhost/rewardbox-loyalty-system/public/admin/products` *(Protected)*
 - **Admin Code Batches:** `http://localhost/rewardbox-loyalty-system/public/admin/batches` *(Protected)*
+- **Admin Rewards Catalog:** `http://localhost/rewardbox-loyalty-system/public/admin/rewards` *(Protected)*
+- **Admin Customer Redemptions:** `http://localhost/rewardbox-loyalty-system/public/admin/redemptions` *(Protected)*
 
 ---
 
@@ -317,20 +331,22 @@ rewardbox-loyalty-system/
     ├── test_phase1.php      # Phase 1 automated regression & component check (9 tests)
     ├── test_phase2.php      # Phase 2 auth & security check (27 tests)
     ├── test_phase3.php      # Phase 3 products, CSPRNG & QR check (26 tests)
-    └── test_phase4.php      # Phase 4 code claims & points ledger check (27 tests)
+    ├── test_phase4.php      # Phase 4 code claims & points ledger check (27 tests)
+    └── test_phase5.php      # Phase 5 rewards catalogue & redemptions check (26 tests)
 ```
 
 ---
 
 ## Testing & Quality Assurance
 
-All architectural components in Phases 1, 2, 3, and 4 have been verified with automated checks (89 passing tests total). To run all test suites:
+All architectural components in Phases 1, 2, 3, 4, and 5 have been verified with automated checks (115 passing tests total). To run all test suites:
 
 ```bash
 php tests/test_phase1.php
 php tests/test_phase2.php
 php tests/test_phase3.php
 php tests/test_phase4.php
+php tests/test_phase5.php
 ```
 
 For full test case descriptions, edge-case evaluations, and reproduction steps, see [TESTING.md](file:///c:/xampp/htdocs/rewardbox-loyalty-system/TESTING.md).

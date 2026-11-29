@@ -217,6 +217,8 @@ erDiagram
 - **`AuditService.php`**: Administrative activity logging into `audit_logs`.
 - **`PointsLedgerService.php`**: Immutable double-entry points ledger ensuring cryptographic auditability and atomic balance synchronization via pessimistic row-level locking (`SELECT ... FOR UPDATE`).
 - **`CodeClaimService.php`**: Product code claim engine enforcing SHA-256 constant-time hash matching, double-claim prevention, box UID verification, and anti-brute-force defense.
+- **`RewardService.php`**: Reward catalog CRUD, inventory stock level management, and customer store querying with affordability computations.
+- **`RedemptionService.php`**: End-to-end reward redemption lifecycle orchestrator with atomic point reservation (`redeemed_hold`), stock row locking, unique voucher codes (`RDM-XXXX-XXXX`), and idempotent points refund & restock on rejection.
 
 ---
 
@@ -243,3 +245,7 @@ erDiagram
 6. **Credential & Secret Protection:**
    - Database credentials and application secrets are excluded from Git via `.gitignore`.
    - `.htaccess` blocks public web access to `.env`, `.sql`, and `.log` files.
+7. **Atomic Reward Redemption & Idempotent Refunds:**
+   - Both user points balance and reward inventory stock are locked with pessimistic row locking (`SELECT ... FOR UPDATE`) before decrementing.
+   - Point deductions are committed under immutable ledger transaction type `redeemed_hold`.
+   - Upon order rejection or cancellation, the system validates whether a refund has already been recorded in `points_ledger` (`transaction_type = 'redeemed_refund' AND reference_type = 'redemptions' AND reference_id = :id`) before issuing a points credit and restocking 1 unit, preventing duplicate refunds under repeated requests.

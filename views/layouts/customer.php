@@ -65,9 +65,14 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <span class="nav-link text-muted" title="Coming in Phase 5">
-                            <i class="bi bi-gift me-1"></i>Rewards Store <span class="badge bg-light text-muted border">Phase 5</span>
-                        </span>
+                        <a class="nav-link <?= ($activeNav ?? '') === 'store' ? 'active fw-bold text-primary' : '' ?>" href="<?= url('/rewards') ?>">
+                            <i class="bi bi-gift me-1"></i>Rewards Store
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= ($activeNav ?? '') === 'redemptions' ? 'active fw-bold text-primary' : '' ?>" href="<?= url('/customer/redemptions') ?>">
+                            <i class="bi bi-inbox me-1"></i>My Redemptions
+                        </a>
                     </li>
                 </ul>
 
